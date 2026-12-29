@@ -1,6 +1,4 @@
 import Image from "next/image";
-import { appUrl } from "./nav-links";
-import { primary } from "./button-styles";
 
 const check = (
   <svg viewBox="0 0 12 12" className="size-2.5 fill-none stroke-current stroke-2">
@@ -71,24 +69,24 @@ const features = [
   {
     title: "Earn on every transaction",
     text: "Each time you serve a customer through EzeePay, you earn a commission.",
-    image: "/features/card-machine.webp", // 9122014
+    image: "/features/pay-by-card.webp", // 9122014
     alt: "A hand holding a bank card to a card machine",
     card: payment,
   },
   {
     title: "Cash with just a fingerprint",
     text: "Customers withdraw money with their Aadhaar number and fingerprint. No debit or credit card needed.",
-    image: "/features/phone.webp", // 3756879
+    image: "/features/phone-fingerprint.webp", // 3756879
     alt: "A hand holding up a phone with a fingerprint on its screen",
     onPhoto: (
-      <FingerprintIcon className="absolute top-[45%] left-[43%] w-[21%] -translate-1/2 -rotate-[19deg] text-[#ff9a5c]" />
+      <FingerprintIcon className="absolute top-[45.8%] left-[43%] w-[21%] -translate-1/2 -rotate-[19deg] text-[#ff9a5c]" />
     ),
     card: fingerprint,
   },
   {
     title: "Support for every agent",
     text: "Our team guides you from your first transaction and answers your questions.",
-    image: "/features/headset.webp", // 4672949
+    image: "/features/support-headset.webp", // 4672949
     alt: "A headset with a microphone",
     card: helpDesk,
   },
@@ -98,13 +96,13 @@ export default function Features() {
   return (
     <section
       aria-labelledby="features-title"
-      className="bg-white px-5 pt-20 pb-10 sm:px-8 lg:pt-28 lg:pb-14"
+      className="bg-white px-5 pt-8 pb-10 sm:px-8 lg:pt-12 lg:pb-14"
     >
       <div className="mx-auto max-w-7xl">
         <h2 id="features-title" className="sr-only">
           What EzeePay offers
         </h2>
-        <ul className="mx-auto grid max-w-md gap-12 lg:max-w-none lg:grid-cols-3 lg:gap-7">
+        <ul className="mx-auto grid max-w-md gap-12 lg:max-w-none lg:grid-cols-3 lg:gap-5">
           {features.map((feature) => (
             <li key={feature.title}>
               <div className="relative">
@@ -112,14 +110,14 @@ export default function Features() {
                   src={feature.image}
                   alt={feature.alt}
                   width={1090}
-                  height={1000}
+                  height={1160}
                   sizes="(min-width: 80rem) 25rem, (min-width: 64rem) 30vw, 28rem"
-                  className="aspect-[1.09] w-full rounded-md object-cover"
+                  className="aspect-[0.94] w-full rounded-md object-cover"
                 />
                 {feature.onPhoto}
                 <div
                   aria-hidden="true"
-                  className="absolute inset-x-[4%] bottom-[4%] sm:inset-x-[9%] sm:bottom-[8%] rounded-lg bg-white p-4 shadow-[0_12px_32px_rgb(20_21_63/0.22)]"
+                  className="absolute inset-x-[4%] bottom-[4%] sm:inset-x-[8%] sm:bottom-[7%] rounded-lg bg-white p-4 shadow-[0_12px_32px_rgb(20_21_63/0.22)]"
                 >
                   {feature.card}
                 </div>
@@ -133,11 +131,6 @@ export default function Features() {
             </li>
           ))}
         </ul>
-        <div className="mt-12 text-center lg:mt-14">
-          <a href={appUrl} className={`${primary} min-h-13 px-7`}>
-            Become an agent
-          </a>
-        </div>
       </div>
     </section>
   );

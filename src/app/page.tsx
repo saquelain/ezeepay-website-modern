@@ -18,8 +18,8 @@ export default function Home() {
         <Partners />
         <Features />
         <Services />
-        <Numbers />
         <PartnerTypes />
+        <Numbers />
         <Stories />
         <GetStarted />
       </main>
