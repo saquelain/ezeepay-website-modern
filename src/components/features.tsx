@@ -28,77 +28,78 @@ const payment = (
   </>
 );
 
-const shopTypes = (
-  <>
-    <p className="text-sm font-semibold">What do you sell?</p>
-    <ul className="mt-3 flex gap-1.5 text-xs font-semibold sm:text-sm lg:text-xs xl:text-sm">
-      {["Kirana", "Medical", "Clothing"].map((type, index) => (
-        <li
-          key={type}
-          className={`rounded-full border px-2 py-1 min-[22rem]:px-2.5 ${index === 0 ? "border-ink bg-ink text-white" : "border-ink/20"}`}
-        >
-          {type}
-        </li>
-      ))}
-    </ul>
-  </>
+const fingerprint = (
+  <div className="flex items-center gap-3">
+    <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ink text-[#ff9a5c]">
+      <svg
+        viewBox="0 0 24 24"
+        className="size-6 fill-none stroke-current stroke-[1.6]"
+        strokeLinecap="round"
+      >
+        <path d="M5 16.5c.7-1.4 1-2.9 1-4.500a6 6 0 0 1 12 0c0 1.5-.1 3-.5 4.5" />
+        <path d="M8.2 19c.9-2.1 1.3-4.5 1.3-7a2.5 2.5 0 0 1 5 0c0 2.9-.5 5.6-1.5 8" />
+        <path d="M12 12c0 2.7-.4 5.2-1.3 7.700M16.9 19l-.4 1M4 9.500A8.6 8.6 0 0 1 12 3.500a8.6 8.6 0 0 1 8 6" />
+      </svg>
+    </span>
+    <div>
+      <p className="font-semibold">Fingerprint matched</p>
+      <p className="text-sm text-ink/75">No card needed</p>
+    </div>
+  </div>
 );
 
-const welcome = (
+const helpDesk = (
   <div className="flex items-center gap-3">
     <Image src="/icon.png" alt="" width={40} height={40} className="size-10 rounded-md" />
     <div>
-      <p className="font-semibold">Welcome to EzeePay</p>
-      <p className="text-sm text-ink/75">You are now an agent</p>
+      <p className="font-semibold">EzeePay help desk</p>
+      <p className="text-sm text-ink/75">How can we help you?</p>
     </div>
   </div>
 );
 
 // The photos are free stock photos from pexels.com. The number is the photo's id there.
-const reasons = [
+const features = [
   {
     title: "Earn on every transaction",
     text: "Each time you serve a customer through EzeePay, you earn a commission.",
-    image: "/why/qr-payment.webp", // 12935064
+    image: "/features/qr-payment.webp", // 12935064
     alt: "A customer holding a phone over a payment machine to pay",
     card: payment,
   },
   {
-    title: "Start with the shop you have",
-    text: "Kirana, medical, clothing, hardware or mobile recharge: add EzeePay to it with a minimum investment.",
-    image: "/why/shopkeeper.webp", // 26861411
-    alt: "A shopkeeper behind the counter of his kirana shop",
-    card: shopTypes,
+    title: "Cash with just a fingerprint",
+    text: "Customers withdraw money with their Aadhaar number and fingerprint. No debit or credit card needed.",
+    image: "/features/customer.webp", // 9491896
+    alt: "A smiling man in a red turban",
+    card: fingerprint,
   },
   {
-    title: "Join 500,000+ agents",
-    text: "Retailers all over India already trust EzeePay to serve their customers.",
-    image: "/why/market-street.webp", // 18390869
-    alt: "An Indian market street lined with shops",
-    card: welcome,
+    title: "Support for every agent",
+    text: "Our team guides you from your first transaction and answers your questions.",
+    image: "/features/support.webp", // 8867211
+    alt: "A support agent speaking into a headset",
+    card: helpDesk,
   },
 ];
 
-export default function WhyJoin() {
+export default function Features() {
   return (
     <section
-      aria-labelledby="why-title"
+      aria-labelledby="features-title"
       className="bg-white px-5 pt-20 pb-10 sm:px-8 lg:pt-28 lg:pb-14"
     >
       <div className="mx-auto max-w-7xl">
-        <h2
-          id="why-title"
-          className="text-center text-[clamp(2.25rem,5vw,4.5rem)] leading-[1.06] font-medium tracking-[-0.035em] text-balance"
-        >
-          Why shop owners join <em className="text-navy/75">EzeePay</em>
+        <h2 id="features-title" className="sr-only">
+          What EzeePay offers
         </h2>
-        <ul className="mx-auto mt-12 grid max-w-md gap-12 lg:mt-16 lg:max-w-none lg:grid-cols-3 lg:gap-7">
-          {reasons.map((reason) => (
-            <li key={reason.title}>
+        <ul className="mx-auto grid max-w-md gap-12 lg:max-w-none lg:grid-cols-3 lg:gap-7">
+          {features.map((feature) => (
+            <li key={feature.title}>
               <div className="relative">
                 <Image
-                  src={reason.image}
-                  alt={reason.alt}
+                  src={feature.image}
+                  alt={feature.alt}
                   width={1090}
                   height={1000}
                   sizes="(min-width: 80rem) 25rem, (min-width: 64rem) 30vw, 28rem"
@@ -106,16 +107,16 @@ export default function WhyJoin() {
                 />
                 <div
                   aria-hidden="true"
-                  className="absolute inset-x-[9%] bottom-[8%] rounded-lg bg-white p-4 shadow-[0_12px_32px_rgb(20_21_63/0.22)]"
+                  className="absolute inset-x-[4%] bottom-[4%] sm:inset-x-[9%] sm:bottom-[8%] rounded-lg bg-white p-4 shadow-[0_12px_32px_rgb(20_21_63/0.22)]"
                 >
-                  {reason.card}
+                  {feature.card}
                 </div>
               </div>
               <div className="px-2">
                 <h3 className="mt-6 text-2xl leading-tight font-medium tracking-[-0.02em]">
-                  {reason.title}
+                  {feature.title}
                 </h3>
-                <p className="mt-3 max-w-sm text-lg leading-relaxed text-ink/80">{reason.text}</p>
+                <p className="mt-3 max-w-sm text-lg leading-relaxed text-ink/80">{feature.text}</p>
               </div>
             </li>
           ))}

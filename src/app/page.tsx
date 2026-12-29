@@ -1,3 +1,4 @@
+import Features from "@/components/features";
 import Footer from "@/components/footer";
 import GetStarted from "@/components/get-started";
 import Hero from "@/components/hero";
@@ -7,7 +8,6 @@ import Partners from "@/components/partners";
 import PartnerTypes from "@/components/partner-types";
 import Services from "@/components/services";
 import Stories from "@/components/stories";
-import WhyJoin from "@/components/why-join";
 
 export default function Home() {
   return (
@@ -16,7 +16,7 @@ export default function Home() {
       <main>
         <Hero />
         <Partners />
-        <WhyJoin />
+        <Features />
         <Services />
         <Numbers />
         <PartnerTypes />
