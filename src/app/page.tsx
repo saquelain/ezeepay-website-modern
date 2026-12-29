@@ -16,8 +16,8 @@ export default function Home() {
       <main>
         <Hero />
         <Partners />
-        <Services />
         <WhyJoin />
+        <Services />
         <Numbers />
         <PartnerTypes />
         <Stories />

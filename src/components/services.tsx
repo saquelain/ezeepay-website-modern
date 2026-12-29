@@ -124,7 +124,7 @@ export default function Services() {
       // Someone moving through the section by keyboard needs it to hold still.
       onFocus={(event) => setPaused(event.target.matches(":focus-visible"))}
       onBlur={() => setPaused(false)}
-      className="overflow-clip bg-white pt-20 pb-10 lg:pt-28 lg:pb-14"
+      className="overflow-clip bg-white pt-10 pb-20 lg:pt-14 lg:pb-28"
     >
       <div className="px-5 text-center sm:px-8">
         <h2

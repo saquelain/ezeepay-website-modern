@@ -43,7 +43,7 @@ export default function RotatingWords({ words }: { words: string[] }) {
               items.current[i] = element;
             }}
             aria-hidden="true"
-            className={`top-0 left-0 inline-block transition-[translate,opacity] duration-500 ease-out motion-reduce:transition-none ${i === 0 ? "relative" : "absolute"} ${i === index ? "" : `opacity-0 ${isPrevious ? "-translate-y-[0.45em]" : "translate-y-[0.45em]"}`}`}
+            className={`top-0 left-0 inline-block transition-[translate,opacity] ease-out motion-reduce:transition-none ${i === 0 ? "relative" : "absolute"} ${i === index ? "delay-150 duration-400" : `opacity-0 duration-200 ${isPrevious ? "-translate-y-[0.45em]" : "translate-y-[0.45em]"}`}`}
           >
             {word}
           </span>
