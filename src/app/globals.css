@@ -46,7 +46,20 @@ body {
   }
 }
 
+/* The line above the current agent story. When it is full, the next story comes. */
+.story-line {
+  transform-origin: left;
+  animation: story-line 6s linear;
+}
+
+@keyframes story-line {
+  from {
+    transform: scaleX(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .story-line,
   .marquee-track {
     animation: none;
   }

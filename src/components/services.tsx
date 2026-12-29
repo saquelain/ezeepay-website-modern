@@ -132,6 +132,8 @@ export default function Services() {
           className="text-[clamp(2.25rem,5vw,4.5rem)] leading-[1.06] font-medium tracking-[-0.035em] text-balance"
         >
           60+ services{" "}
+          {/* A fixed break, or the changing words would move the page on small screens. */}
+          <br className="sm:hidden" />
           <span className="whitespace-nowrap">
             from <RotatingWords words={["one app", "your shop", "one login", "your phone"]} />
           </span>
