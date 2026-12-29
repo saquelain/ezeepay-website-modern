@@ -45,22 +45,24 @@ const legal = [
   { label: "Refund Policy", href: "/refundpolicy" },
 ];
 
-const link = "inline-block py-1.5 text-white/85 underline-offset-4 hover:text-white hover:underline";
+const link = "inline-block py-1.5 text-ink/80 underline-offset-4 hover:text-ink hover:underline";
 
 export default function Footer() {
   return (
-    <footer className="rounded-t-[2.5rem] bg-ink px-5 pt-16 pb-10 text-white sm:px-8 lg:rounded-t-[4rem] lg:pt-24">
+    <footer className="overflow-hidden bg-peach px-5 pt-16 sm:px-8 lg:pt-24">
       <div className="mx-auto max-w-7xl">
         <div className="grid gap-x-10 gap-y-12 grid-cols-2 sm:grid-cols-3 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
           <div className="col-span-2 sm:col-span-3 lg:col-span-1">
-            <h2 className="font-semibold">Help desk</h2>
+            <h2 className="text-[clamp(1.9rem,3vw,2.75rem)] leading-[1.14] font-medium tracking-[-0.03em]">
+              Need help? <em className="whitespace-nowrap text-navy/80 lg:block">Call us</em>
+            </h2>
             <a
               href="tel:+919205621622"
-              className="mt-3 block w-fit text-3xl font-medium tracking-[-0.02em] underline-offset-4 hover:underline"
+              className="mt-6 block w-fit text-2xl font-medium tracking-[-0.02em] underline-offset-4 hover:underline"
             >
               +91 92056 21622
             </a>
-            <a href="mailto:support@ezeepay.app" className={`${link} mt-2 text-lg`}>
+            <a href="mailto:support@ezeepay.app" className={`${link} mt-1 text-lg`}>
               support@ezeepay.app
             </a>
           </div>
@@ -86,18 +88,18 @@ export default function Footer() {
           ))}
         </div>
 
-        <div className="mt-14 grid gap-x-10 gap-y-8 border-t border-white/20 pt-10 md:grid-cols-3">
+        <div className="mt-14 grid gap-x-10 gap-y-8 border-t border-ink/20 pt-10 md:grid-cols-3">
           {offices.map((office) => (
             <div key={office.title}>
               <h2 className="font-semibold">{office.title}</h2>
-              <address className="mt-2 max-w-xs leading-relaxed text-white/85 not-italic">
+              <address className="mt-2 max-w-xs leading-relaxed text-ink/80 not-italic">
                 {office.address}
               </address>
             </div>
           ))}
         </div>
 
-        <p className="mt-10 max-w-3xl border-t border-white/20 pt-8 leading-relaxed text-white/85">
+        <p className="mt-10 border-t border-ink/20 pt-8 leading-relaxed text-ink/80">
           Our lending partner is{" "}
           <a href="https://www.arthmate.com" className="underline underline-offset-4">
             ArthMate
@@ -117,7 +119,7 @@ export default function Footer() {
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-between gap-x-10 gap-y-3">
-          <p className="text-white/85">© MJ Digital Services Pvt Ltd.</p>
+          <p className="text-ink/80">© MJ Digital Services Pvt Ltd.</p>
           <ul className="flex flex-wrap gap-x-6">
             {legal.map(({ label, href }) => (
               <li key={href}>
@@ -128,6 +130,14 @@ export default function Footer() {
             ))}
           </ul>
         </div>
+
+        {/* The name in large letters, cut off by the end of the page. */}
+        <p
+          aria-hidden="true"
+          className="mt-12 -mb-[0.3em] pr-[0.11em] text-center text-[min(24vw,20rem)] leading-none font-semibold tracking-[-0.055em] text-[#ff9f63] select-none lg:mt-16"
+        >
+          EzeePay
+        </p>
       </div>
     </footer>
   );
