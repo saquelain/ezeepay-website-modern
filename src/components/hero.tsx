@@ -10,7 +10,7 @@ const facts = [
 
 export default function Hero() {
   return (
-    <section className="overflow-x-clip px-5 pt-12 pb-16 sm:px-8 xl:pt-16 xl:pb-24">
+    <section className="overflow-x-clip px-5 pt-12 pb-10 sm:px-8 xl:pt-16 xl:pb-12">
       <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-8">
         <div className="relative z-10">
           <h1 className="text-[clamp(2.75rem,7vw,6.5rem)] leading-[1.04] font-medium tracking-[-0.035em]">

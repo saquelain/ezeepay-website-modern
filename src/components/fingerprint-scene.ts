@@ -7,6 +7,14 @@ const WIDTH = 0.82;
 const HEIGHT = 1.12;
 const BASE_YAW = -0.45;
 const BASE_PITCH = 0.08;
+const CAMERA_DISTANCE = 5.9;
+const FOCAL_LENGTH = 4.011;
+
+// How the dots scatter around the pointer.
+const REACH = 0.5;
+const PUSH = 34;
+const SPRING = 9;
+const DAMPING = 3.4;
 
 // Each dot: position (3), colour (3), drift (3), size (1), random offset (1).
 const FLOATS_PER_DOT = 11;
@@ -19,7 +27,7 @@ const attributes = [
 ] as const;
 
 const vertexShader = `
-attribute vec3 position, tint, drift;
+attribute vec3 position, tint, drift, offset;
 attribute float size, seed;
 uniform float time, pixelScale;
 uniform vec2 turn;
@@ -41,16 +49,18 @@ void main() {
   // The scan line lifts and colours the dots it passes.
   float distanceToScan = (position.y - sin(time * 0.9) * 1.15) * 7.0;
   float glow = exp(-distanceToScan * distanceToScan);
-  colour = mix(tint, vec3(${ORANGE.join(", ")}), glow);
+  float scattered = min(length(offset) * 2.2, 1.0);
+  colour = mix(tint, vec3(${ORANGE.join(", ")}), max(glow, scattered * step(0.45, seed)));
   p.z += glow * 0.09;
+  p += offset;
 
   vec2 c = cos(turn), s = sin(turn);
   p = vec3(c.x * p.x + s.x * p.z, p.y, c.x * p.z - s.x * p.x);
   p = vec3(p.x, c.y * p.y - s.y * p.z, s.y * p.y + c.y * p.z);
   p.y += sin(time * 0.9) * 0.03;
 
-  float depth = 5.9 - p.z;
-  gl_Position = vec4(p.xy * 4.011, 0.0, depth);
+  float depth = ${CAMERA_DISTANCE.toFixed(1)} - p.z;
+  gl_Position = vec4(p.xy * ${FOCAL_LENGTH}, 0.0, depth);
   gl_PointSize = max(1.0, size * (1.0 + glow * 0.7) * pixelScale / depth);
 }`;
 
@@ -104,6 +114,76 @@ function createDots() {
   return new Float32Array(dots);
 }
 
+type Ray = { origin: number[]; direction: number[] };
+
+/** Finds the line from the camera through the pointer, in the print's own space. */
+function pointerRay(x: number, y: number, yaw: number, pitch: number, lift: number): Ray {
+  const unturn = ([px, py, pz]: number[]) => {
+    const ry = Math.cos(pitch) * py + Math.sin(pitch) * pz;
+    const rz = Math.cos(pitch) * pz - Math.sin(pitch) * py;
+    return [Math.cos(yaw) * px - Math.sin(yaw) * rz, ry, Math.sin(yaw) * px + Math.cos(yaw) * rz];
+  };
+  const length = Math.hypot(x / FOCAL_LENGTH, y / FOCAL_LENGTH, 1);
+  return {
+    origin: unturn([0, -lift, CAMERA_DISTANCE]),
+    direction: unturn([x / FOCAL_LENGTH / length, y / FOCAL_LENGTH / length, -1 / length]),
+  };
+}
+
+/** Pushes dots away from the pointer and springs them back to their place. */
+function createScatter(dots: Float32Array) {
+  const count = dots.length / FLOATS_PER_DOT;
+  const offsets = new Float32Array(count * 3);
+  const speeds = new Float32Array(count * 3);
+  // Every dot reacts a little differently, so the burst looks natural.
+  const kicks = Float32Array.from({ length: count * 3 }, () => Math.random() * 2 - 1);
+  let moving = false;
+
+  const step = (seconds: number, ray: Ray | null) => {
+    if (!ray && !moving) return false;
+    const drag = Math.exp(-DAMPING * seconds);
+    let energy = 0;
+
+    for (let i = 0; i < count; i++) {
+      const at = i * 3;
+      const home = i * FLOATS_PER_DOT;
+
+      if (ray) {
+        const x = dots[home] + offsets[at] - ray.origin[0];
+        const y = dots[home + 1] + offsets[at + 1] - ray.origin[1];
+        const z = dots[home + 2] + offsets[at + 2] - ray.origin[2];
+        const [dx, dy, dz] = ray.direction;
+        const along = x * dx + y * dy + z * dz;
+        const awayX = x - along * dx;
+        const awayY = y - along * dy;
+        const awayZ = z - along * dz;
+        const distance = Math.sqrt(awayX * awayX + awayY * awayY + awayZ * awayZ);
+        if (distance < REACH) {
+          const force = (1 - distance / REACH) ** 2 * PUSH * seconds;
+          const out = (force * (1 + 0.6 * kicks[at])) / (distance + 0.02);
+          const towardsViewer = force * (0.5 + kicks[at + 2]) * 0.9;
+          speeds[at] += awayX * out + kicks[at + 1] * force * 0.45 - dx * towardsViewer;
+          speeds[at + 1] += awayY * out + kicks[at + 2] * force * 0.45 - dy * towardsViewer;
+          speeds[at + 2] += awayZ * out + kicks[at] * force * 0.45 - dz * towardsViewer;
+        }
+      }
+
+      const spring = SPRING * (1 + 0.5 * kicks[at + 1]) * seconds;
+      for (let axis = at; axis < at + 3; axis++) {
+        speeds[axis] = (speeds[axis] - offsets[axis] * spring) * drag;
+        offsets[axis] += speeds[axis] * seconds;
+        energy = Math.max(energy, Math.abs(offsets[axis]), Math.abs(speeds[axis]));
+      }
+    }
+
+    moving = energy > 0.0005;
+    if (!moving) offsets.fill(0);
+    return true;
+  };
+
+  return { offsets, step };
+}
+
 function createProgram(gl: WebGLRenderingContext) {
   const program = gl.createProgram();
   for (const [type, source] of [
@@ -128,8 +208,10 @@ export function showFingerprint(canvas: HTMLCanvasElement, signal: AbortSignal) 
 
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const dots = createDots();
+  const scatter = createScatter(dots);
   let program: WebGLProgram | null = null;
   let buffer: WebGLBuffer | null = null;
+  let offsetBuffer: WebGLBuffer | null = null;
   let timeAt: WebGLUniformLocation | null = null;
   let turnAt: WebGLUniformLocation | null = null;
   let scaleAt: WebGLUniformLocation | null = null;
@@ -139,6 +221,8 @@ export function showFingerprint(canvas: HTMLCanvasElement, signal: AbortSignal) 
   let targetYaw = 0;
   let targetPitch = 0;
   let drag: { x: number; yaw: number } | null = null;
+  let pointer: { x: number; y: number } | null = null;
+  let lastTime = 0;
   let frame = 0;
   let onScreen = false;
 
@@ -160,6 +244,12 @@ export function showFingerprint(canvas: HTMLCanvasElement, signal: AbortSignal) 
       gl.vertexAttribPointer(location, length, gl.FLOAT, false, FLOATS_PER_DOT * 4, offset * 4);
       offset += length;
     }
+    offsetBuffer = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, offsetBuffer);
+    gl.bufferData(gl.ARRAY_BUFFER, scatter.offsets, gl.DYNAMIC_DRAW);
+    const offsetAt = gl.getAttribLocation(program, "offset");
+    gl.enableVertexAttribArray(offsetAt);
+    gl.vertexAttribPointer(offsetAt, 3, gl.FLOAT, false, 0, 0);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   };
@@ -170,16 +260,25 @@ export function showFingerprint(canvas: HTMLCanvasElement, signal: AbortSignal) 
     const ease = still ? 1 : 0.07;
     yaw += (targetYaw - yaw) * ease;
     pitch += (targetPitch - pitch) * ease;
+    const turnY = BASE_YAW + yaw + Math.sin(time * 0.5) * 0.05;
+    const turnX = BASE_PITCH + pitch + Math.sin(time * 0.7) * 0.03;
+
+    if (!still) {
+      const seconds = Math.min(time - lastTime, 1 / 30);
+      lastTime = time;
+      const lift = Math.sin(time * 0.9) * 0.03;
+      const ray = pointer && pointerRay(pointer.x, pointer.y, turnY, turnX, lift);
+      // The offset buffer stays bound after setUp, so it can be updated directly.
+      if (scatter.step(seconds, ray)) {
+        gl.bufferSubData(gl.ARRAY_BUFFER, 0, scatter.offsets);
+      }
+    }
 
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform1f(timeAt, time);
     gl.uniform1f(scaleAt, canvas.height / 250);
-    gl.uniform2f(
-      turnAt,
-      BASE_YAW + yaw + Math.sin(time * 0.5) * 0.05,
-      BASE_PITCH + pitch + Math.sin(time * 0.7) * 0.03,
-    );
+    gl.uniform2f(turnAt, turnY, turnX);
     gl.drawArrays(gl.POINTS, 0, dots.length / FLOATS_PER_DOT);
   };
 
@@ -200,6 +299,16 @@ export function showFingerprint(canvas: HTMLCanvasElement, signal: AbortSignal) 
     if (onScreen && !frame) loop();
   });
 
+  const trackPointer = (event: PointerEvent) => {
+    const area = canvas.getBoundingClientRect();
+    const x = ((event.clientX - area.left) / area.width) * 2 - 1;
+    const y = 1 - ((event.clientY - area.top) / area.height) * 2;
+    pointer = Math.abs(x) < 1 && Math.abs(y) < 1 ? { x, y } : null;
+  };
+  const forgetPointer = () => {
+    pointer = null;
+  };
+
   const listen = { signal };
   canvas.addEventListener("webglcontextlost", (event) => event.preventDefault(), listen);
   canvas.addEventListener(
@@ -214,6 +323,7 @@ export function showFingerprint(canvas: HTMLCanvasElement, signal: AbortSignal) 
     "pointerdown",
     (event) => {
       drag = { x: event.clientX, yaw: targetYaw };
+      trackPointer(event);
       canvas.setPointerCapture(event.pointerId);
     },
     listen,
@@ -221,6 +331,7 @@ export function showFingerprint(canvas: HTMLCanvasElement, signal: AbortSignal) 
   window.addEventListener(
     "pointermove",
     (event) => {
+      if (drag || event.pointerType === "mouse") trackPointer(event);
       if (drag) {
         targetYaw = drag.yaw + (event.clientX - drag.x) * 0.008;
         if (still) draw();
@@ -231,7 +342,8 @@ export function showFingerprint(canvas: HTMLCanvasElement, signal: AbortSignal) 
     },
     listen,
   );
-  const release = () => {
+  const release = (event: PointerEvent) => {
+    if (event.pointerType !== "mouse") forgetPointer();
     if (!drag) return;
     drag = null;
     targetYaw = 0;
@@ -239,6 +351,8 @@ export function showFingerprint(canvas: HTMLCanvasElement, signal: AbortSignal) 
   };
   window.addEventListener("pointerup", release, listen);
   window.addEventListener("pointercancel", release, listen);
+
+  document.documentElement.addEventListener("pointerleave", forgetPointer, listen);
 
   setUp();
   resize.observe(canvas);
@@ -249,6 +363,7 @@ export function showFingerprint(canvas: HTMLCanvasElement, signal: AbortSignal) 
     visible.disconnect();
     cancelAnimationFrame(frame);
     gl.deleteBuffer(buffer);
+    gl.deleteBuffer(offsetBuffer);
     gl.deleteProgram(program);
   });
 }
