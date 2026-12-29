@@ -1,4 +1,5 @@
 import Link from "next/link";
+import HeroModel from "./hero-model";
 import { appUrl } from "./nav-links";
 import { primary, secondary } from "./button-styles";
 
@@ -11,7 +12,7 @@ export default function Hero() {
   return (
     <section className="overflow-x-clip px-5 pt-12 pb-16 sm:px-8 xl:pt-16 xl:pb-24">
       <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-8">
-        <div>
+        <div className="relative z-10">
           <h1 className="text-[clamp(2.75rem,7vw,6.5rem)] leading-[1.04] font-medium tracking-[-0.035em]">
             Banking for the new{" "}
             <span lang="hi" className="tracking-normal">
@@ -42,9 +43,9 @@ export default function Hero() {
           </dl>
         </div>
 
-        {/* The 3D model goes inside this stage, in front of the orange disc. */}
         <div className="relative mx-auto aspect-square w-full max-w-md lg:max-w-none">
-          <div className="absolute inset-[6%] rounded-full bg-orange" />
+          <div className="absolute inset-[8%] rounded-full bg-orange" />
+          <HeroModel name="kirana-shop" label="A small shop with a rupee sign on its roof" />
         </div>
       </div>
     </section>
