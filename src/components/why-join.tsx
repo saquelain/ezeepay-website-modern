@@ -19,7 +19,7 @@ const reasons = [
 export default function WhyJoin() {
   return (
     <section aria-labelledby="why-title" className="px-5 py-20 sm:px-8 lg:py-28">
-      <div className="relative z-10 mx-auto max-w-7xl">
+      <div className="mx-auto max-w-7xl">
         <h2
           id="why-title"
           className="max-w-3xl text-balance text-[clamp(2.25rem,5vw,4.5rem)] leading-[1.06] font-medium tracking-[-0.035em]"

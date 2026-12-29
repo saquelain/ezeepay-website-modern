@@ -1,5 +1,5 @@
 import Link from "next/link";
-import DotStop from "./dot-stop";
+import Fingerprint from "./fingerprint";
 import { appUrl } from "./nav-links";
 import { primary, secondary } from "./button-styles";
 
@@ -45,10 +45,9 @@ export default function Hero() {
           </dl>
         </div>
 
-        <DotStop
-          shape="fingerprint"
-          className="mx-auto aspect-square w-full max-w-md lg:max-w-[min(100%,calc(100svh-13rem))]"
-        />
+        <div className="relative mx-auto aspect-square w-full max-w-md lg:max-w-[min(100%,calc(100svh-13rem))]">
+          <Fingerprint />
+        </div>
       </div>
     </section>
   );

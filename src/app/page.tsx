@@ -1,8 +1,12 @@
-import DotCanvas from "@/components/dot-canvas";
+import Footer from "@/components/footer";
+import GetStarted from "@/components/get-started";
 import Hero from "@/components/hero";
 import Navbar from "@/components/navbar";
+import Numbers from "@/components/numbers";
 import Partners from "@/components/partners";
+import PartnerTypes from "@/components/partner-types";
 import Services from "@/components/services";
+import Stories from "@/components/stories";
 import WhyJoin from "@/components/why-join";
 
 export default function Home() {
@@ -14,8 +18,12 @@ export default function Home() {
         <Partners />
         <Services />
         <WhyJoin />
-        <DotCanvas />
+        <Numbers />
+        <PartnerTypes />
+        <Stories />
+        <GetStarted />
       </main>
+      <Footer />
     </>
   );
 }

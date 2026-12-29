@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import DotStop from "./dot-stop";
 import { services } from "./nav-links";
 import { pill, primary } from "./button-styles";
 
@@ -66,7 +65,7 @@ export default function Services() {
       aria-labelledby="services-title"
       className="rounded-[2.5rem] bg-white px-5 py-20 sm:px-8 lg:rounded-[4rem] lg:py-28"
     >
-      <div className="relative z-10 mx-auto max-w-7xl">
+      <div className="mx-auto max-w-7xl">
         <h2
           id="services-title"
           className="max-w-3xl text-balance text-[clamp(2.25rem,5vw,4.5rem)] leading-[1.06] font-medium tracking-[-0.035em]"
@@ -100,42 +99,37 @@ export default function Services() {
           ))}
         </div>
 
-        <div className="mt-10 grid items-center gap-x-16 gap-y-8 lg:mt-6 lg:grid-cols-[1.15fr_1fr]">
-          {/* The panels share one grid cell, so the page does not jump between tabs. */}
-          <div className="grid">
-            {services.map((service, index) => {
-              const { heading, text, points } = details[service.title];
-              return (
-                <div
-                  key={service.title}
-                  role="tabpanel"
-                  id={`service-panel-${index}`}
-                  aria-labelledby={`service-tab-${index}`}
-                  className={`[grid-area:1/1] transition-opacity duration-300 motion-reduce:transition-none ${index === active ? "" : "invisible opacity-0"}`}
-                >
-                  <h3 className="max-w-lg text-balance text-[clamp(1.75rem,3.2vw,2.75rem)] leading-[1.12] font-medium tracking-[-0.03em]">
+        {/* The panels share one grid cell, so the page does not jump between tabs. */}
+        <div className="mt-8 grid">
+          {services.map((service, index) => {
+            const { heading, text, points } = details[service.title];
+            return (
+              <div
+                key={service.title}
+                role="tabpanel"
+                id={`service-panel-${index}`}
+                aria-labelledby={`service-tab-${index}`}
+                className={`grid gap-x-16 gap-y-8 rounded-[2rem] bg-cream p-7 [grid-area:1/1] transition-opacity duration-300 motion-reduce:transition-none sm:p-10 lg:grid-cols-2 lg:rounded-[2.5rem] lg:p-14 ${index === active ? "" : "invisible opacity-0"}`}
+              >
+                <div>
+                  <h3 className="max-w-lg text-[clamp(1.75rem,3.2vw,2.75rem)] leading-[1.12] font-medium tracking-[-0.03em] text-balance">
                     {heading}
                   </h3>
-                  <p className="mt-4 max-w-lg text-lg leading-relaxed">{text}</p>
-                  <ul className="mt-6 grid max-w-lg grid-cols-2 gap-x-8">
-                    {(points ?? service.items.map((item) => item.label)).map((point) => (
-                      <li key={point} className="border-t border-ink/15 py-2.5">
-                        {point}
-                      </li>
-                    ))}
-                  </ul>
-                  <Link href={service.href} className={`${primary} mt-6 min-h-13 px-7`}>
+                  <p className="mt-4 max-w-md text-lg leading-relaxed">{text}</p>
+                  <Link href={service.href} className={`${primary} mt-7 min-h-13 px-7`}>
                     Learn more
                   </Link>
                 </div>
-              );
-            })}
-          </div>
-
-          <DotStop
-            shape="phone"
-            className="mx-auto aspect-square w-full max-w-sm lg:max-w-[min(100%,34rem)]"
-          />
+                <ul className="grid grid-cols-2 content-start gap-x-6 sm:gap-x-10">
+                  {(points ?? service.items.map((item) => item.label)).map((point) => (
+                    <li key={point} className="border-b border-ink/15 py-3 sm:py-4 sm:text-lg">
+                      {point}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>
