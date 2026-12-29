@@ -2,9 +2,11 @@
 
 import { useEffect, useRef } from "react";
 import { showDots } from "./dot-scene";
-import { fingerprint, rupee } from "./dot-shapes";
+import { fingerprint, network, percent, rupee, shop } from "./dot-shapes";
 
-type Props = { shape: "fingerprint" | "rupee"; label: string };
+const shapes = { fingerprint, network, percent, rupee, shop };
+
+type Props = { shape: keyof typeof shapes; label: string };
 
 /** Fills its positioned parent, with some room around it for flying dots. */
 export default function DotCanvas({ shape, label }: Props) {
@@ -19,8 +21,7 @@ export default function DotCanvas({ shape, label }: Props) {
       async ([entry]) => {
         if (!entry.isIntersecting) return;
         near.disconnect();
-        const dots =
-          shape === "rupee" ? await rupee(getComputedStyle(canvas).fontFamily) : fingerprint();
+        const dots = await shapes[shape](getComputedStyle(canvas).fontFamily);
         if (!stop.signal.aborted) showDots(canvas, dots, stop.signal);
       },
       { rootMargin: "300px" },

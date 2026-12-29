@@ -39,7 +39,7 @@ export default function Services() {
   return (
     <section
       aria-labelledby="services-title"
-      className="rounded-t-[2.5rem] bg-white px-5 py-20 sm:px-8 lg:rounded-t-[4rem] lg:py-28"
+      className="rounded-[2.5rem] bg-white px-5 py-20 sm:px-8 lg:rounded-[4rem] lg:py-28"
     >
       <div className="mx-auto max-w-7xl">
         <div className="grid items-end gap-5 lg:grid-cols-[1.15fr_1fr] lg:gap-8">
