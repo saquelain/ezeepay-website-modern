@@ -25,11 +25,26 @@ function Chevron({ className = "" }: { className?: string }) {
 
 export default function Navbar() {
   const [open, setOpen] = useState<Menu>(null);
+  const [hidden, setHidden] = useState(false);
   const header = useRef<HTMLElement>(null);
   const servicesButton = useRef<HTMLButtonElement>(null);
   const mobileButton = useRef<HTMLButtonElement>(null);
   const close = () => setOpen(null);
   const toggle = (menu: Menu) => setOpen(open === menu ? null : menu);
+
+  // Hide the bar while scrolling down, and bring it back while scrolling up.
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const now = window.scrollY;
+      // Ignore tiny movements, so the bar does not flicker.
+      if (Math.abs(now - last) < 6 && now > 80) return;
+      setHidden(now > last && now > 80);
+      last = now;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -59,7 +74,10 @@ export default function Navbar() {
   }, [open]);
 
   return (
-    <header ref={header} className="sticky top-0 z-50 px-3 pt-3 sm:px-5 sm:pt-5">
+    <header
+      ref={header}
+      className={`sticky top-0 z-50 px-3 pt-3 transition-[translate] duration-300 has-[:focus-visible]:translate-none motion-reduce:transition-none sm:px-5 sm:pt-5 ${hidden && !open ? "-translate-y-[140%]" : ""}`}
+    >
       <div className="relative mx-auto max-w-7xl">
         <div className="flex items-center justify-between gap-4 rounded-full bg-white py-2.5 pr-2.5 pl-5 shadow-[0_6px_24px_rgb(20_21_63/0.08)] xl:pl-7">
           <Link href="/" onClick={close} className="shrink-0">
