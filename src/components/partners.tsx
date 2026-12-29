@@ -39,11 +39,11 @@ function Logos({ copy = false }: { copy?: boolean }) {
 
 export default function Partners() {
   return (
-    <section aria-labelledby="partners-title" className="pt-4 pb-16 xl:pb-20">
-      <h2 id="partners-title" className="px-5 text-center font-medium">
+    <section aria-labelledby="partners-title" className="relative pt-22 pb-16 lg:pt-0 lg:pb-20">
+      <h2 id="partners-title" className="sr-only">
         Our partners
       </h2>
-      <div className="marquee mt-8 overflow-hidden motion-reduce:overflow-x-auto">
+      <div className="marquee overflow-hidden motion-reduce:overflow-x-auto">
         <div className="marquee-track flex w-max">
           <Logos />
           <Logos copy />

@@ -10,10 +10,12 @@ const facts = [
 
 export default function Hero() {
   return (
-    <section className="overflow-x-clip px-5 pt-12 pb-10 sm:px-8 xl:pt-16 xl:pb-12">
-      <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-8">
+    // On large screens the hero leaves room for the navbar (84px) and half of the
+    // partner logos (32px), so the logos peek in at the bottom of the first screen.
+    <section className="overflow-x-clip px-5 pt-12 pb-10 sm:px-8 lg:flex lg:min-h-[calc(100svh-116px)] lg:items-center lg:py-6">
+      <div className="mx-auto grid w-full max-w-7xl items-center gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-8">
         <div className="relative z-10">
-          <h1 className="text-[clamp(2.75rem,7vw,6.5rem)] leading-[1.04] font-medium tracking-[-0.035em]">
+          <h1 className="text-[clamp(2.75rem,7vw,6.5rem)] lg:text-[clamp(3rem,min(7vw,13svh),6.5rem)] leading-[1.04] font-medium tracking-[-0.035em]">
             Banking for the new{" "}
             <span lang="hi" className="tracking-normal">
               भारत
@@ -43,7 +45,7 @@ export default function Hero() {
           </dl>
         </div>
 
-        <div className="relative mx-auto aspect-square w-full max-w-md lg:max-w-none">
+        <div className="relative mx-auto aspect-square w-full max-w-md lg:max-w-[min(100%,calc(100svh-13rem))]">
           <Fingerprint />
         </div>
       </div>
