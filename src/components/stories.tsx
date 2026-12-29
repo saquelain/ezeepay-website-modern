@@ -39,7 +39,7 @@ export default function Stories() {
   return (
     <section
       aria-labelledby="stories-title"
-      className="rounded-[2.5rem] bg-white px-5 py-20 sm:px-8 lg:rounded-[4rem] lg:py-28"
+      className="bg-white px-5 py-20 sm:px-8 lg:py-28"
     >
       <div className="mx-auto max-w-7xl">
         <div className="flex items-center justify-between gap-6">

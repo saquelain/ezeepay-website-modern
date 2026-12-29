@@ -18,7 +18,7 @@ const reasons = [
 
 export default function WhyJoin() {
   return (
-    <section aria-labelledby="why-title" className="px-5 py-20 sm:px-8 lg:py-28">
+    <section aria-labelledby="why-title" className="bg-white px-5 pt-10 pb-20 sm:px-8 lg:pt-14 lg:pb-28">
       <div className="mx-auto max-w-7xl">
         <h2
           id="why-title"

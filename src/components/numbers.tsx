@@ -8,7 +8,7 @@ export default function Numbers() {
   return (
     <section
       aria-labelledby="numbers-title"
-      className="rounded-[2.5rem] bg-ink px-5 py-20 text-white sm:px-8 lg:rounded-[4rem] lg:py-28"
+      className="bg-ink px-5 py-20 text-white sm:px-8 lg:py-28"
     >
       <div className="mx-auto max-w-7xl">
         <h2
