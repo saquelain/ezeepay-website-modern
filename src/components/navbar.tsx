@@ -3,14 +3,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { primary, secondary } from "./button-styles";
 import { appUrl, loginUrl, pages, services } from "./nav-links";
 
 type Menu = "services" | "mobile" | null;
 
-const pill =
-  "inline-flex min-h-11 items-center justify-center whitespace-nowrap rounded-full px-5 font-semibold transition-colors";
-const primary = `${pill} bg-ink text-white hover:bg-navy`;
-const secondary = `${pill} border-[1.5px] border-ink hover:bg-cream`;
 const navItem =
   "inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 font-medium transition-colors hover:bg-cream";
 

@@ -20,3 +20,9 @@ body {
   outline: 3px solid var(--color-orange);
   outline-offset: 2px;
 }
+
+/* Anek looks slightly smaller and tighter than Jakarta at the same size. */
+[lang="hi"] {
+  font-size: 1.08em;
+  margin-inline-start: 0.06em;
+}
