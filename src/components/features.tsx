@@ -8,6 +8,21 @@ const check = (
   </svg>
 );
 
+function FingerprintIcon({ className }: { className: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      className={`${className} fill-none stroke-current stroke-[1.4]`}
+      strokeLinecap="round"
+    >
+      <path d="M5 16.5c.7-1.4 1-2.9 1-4.500a6 6 0 0 1 12 0c0 1.5-.1 3-.5 4.5" />
+      <path d="M8.2 19c.9-2.1 1.3-4.5 1.3-7a2.5 2.5 0 0 1 5 0c0 2.9-.5 5.6-1.5 8" />
+      <path d="M12 12c0 2.7-.4 5.2-1.3 7.700M4 9.500A8.6 8.6 0 0 1 12 3.500a8.6 8.6 0 0 1 8 6" />
+    </svg>
+  );
+}
+
 // The small app cards on the photos are examples, not real screens, so screen
 // readers skip them.
 const payment = (
@@ -31,15 +46,7 @@ const payment = (
 const fingerprint = (
   <div className="flex items-center gap-3">
     <span className="grid size-10 shrink-0 place-items-center rounded-full bg-ink text-[#ff9a5c]">
-      <svg
-        viewBox="0 0 24 24"
-        className="size-6 fill-none stroke-current stroke-[1.6]"
-        strokeLinecap="round"
-      >
-        <path d="M5 16.5c.7-1.4 1-2.9 1-4.500a6 6 0 0 1 12 0c0 1.5-.1 3-.5 4.5" />
-        <path d="M8.2 19c.9-2.1 1.3-4.5 1.3-7a2.5 2.5 0 0 1 5 0c0 2.9-.5 5.6-1.5 8" />
-        <path d="M12 12c0 2.7-.4 5.2-1.3 7.700M16.9 19l-.4 1M4 9.500A8.6 8.6 0 0 1 12 3.500a8.6 8.6 0 0 1 8 6" />
-      </svg>
+      <FingerprintIcon className="size-6" />
     </span>
     <div>
       <p className="font-semibold">Fingerprint matched</p>
@@ -58,27 +65,31 @@ const helpDesk = (
   </div>
 );
 
-// The photos are free stock photos from pexels.com. The number is the photo's id there.
+// The photos are free stock photos from pexels.com, with their plain backdrops changed
+// to the site's orange, navy and peach. The number is the photo's id there.
 const features = [
   {
     title: "Earn on every transaction",
     text: "Each time you serve a customer through EzeePay, you earn a commission.",
-    image: "/features/qr-payment.webp", // 12935064
-    alt: "A customer holding a phone over a payment machine to pay",
+    image: "/features/card-machine.webp", // 9122014
+    alt: "A hand holding a bank card to a card machine",
     card: payment,
   },
   {
     title: "Cash with just a fingerprint",
     text: "Customers withdraw money with their Aadhaar number and fingerprint. No debit or credit card needed.",
-    image: "/features/customer.webp", // 9491896
-    alt: "A smiling man in a red turban",
+    image: "/features/phone.webp", // 3756879
+    alt: "A hand holding up a phone with a fingerprint on its screen",
+    onPhoto: (
+      <FingerprintIcon className="absolute top-[45%] left-[43%] w-[21%] -translate-1/2 -rotate-[19deg] text-[#ff9a5c]" />
+    ),
     card: fingerprint,
   },
   {
     title: "Support for every agent",
     text: "Our team guides you from your first transaction and answers your questions.",
-    image: "/features/support.webp", // 8867211
-    alt: "A support agent speaking into a headset",
+    image: "/features/headset.webp", // 4672949
+    alt: "A headset with a microphone",
     card: helpDesk,
   },
 ];
@@ -105,6 +116,7 @@ export default function Features() {
                   sizes="(min-width: 80rem) 25rem, (min-width: 64rem) 30vw, 28rem"
                   className="aspect-[1.09] w-full rounded-md object-cover"
                 />
+                {feature.onPhoto}
                 <div
                   aria-hidden="true"
                   className="absolute inset-x-[4%] bottom-[4%] sm:inset-x-[9%] sm:bottom-[8%] rounded-lg bg-white p-4 shadow-[0_12px_32px_rgb(20_21_63/0.22)]"
