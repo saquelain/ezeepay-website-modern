@@ -51,10 +51,3 @@ body {
     animation: none;
   }
 }
-
-@media (min-width: 64rem) and (min-height: 36rem) and (prefers-reduced-motion: no-preference) {
-  .stacked {
-    position: sticky;
-    top: var(--stack);
-  }
-}

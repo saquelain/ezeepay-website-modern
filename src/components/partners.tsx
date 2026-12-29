@@ -43,7 +43,7 @@ export default function Partners() {
       <h2 id="partners-title" className="sr-only">
         Our partners
       </h2>
-      <div className="marquee overflow-hidden motion-reduce:overflow-x-auto">
+      <div className="marquee relative z-10 overflow-hidden motion-reduce:overflow-x-auto">
         <div className="marquee-track flex w-max">
           <Logos />
           <Logos copy />

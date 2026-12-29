@@ -1,3 +1,4 @@
+import DotCanvas from "@/components/dot-canvas";
 import Hero from "@/components/hero";
 import Navbar from "@/components/navbar";
 import Partners from "@/components/partners";
@@ -13,6 +14,7 @@ export default function Home() {
         <Partners />
         <Services />
         <WhyJoin />
+        <DotCanvas />
       </main>
     </>
   );
