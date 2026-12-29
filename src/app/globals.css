@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-peach: #ffdcc5;
+  --color-cream: #fff6f0;
+  --color-ink: #14153f;
+  --color-navy: #303289;
+  --color-orange: #fd6101;
+
+  /* Jakarta has no Devanagari letters, so Hindi text falls through to Anek. */
+  --font-sans: var(--font-jakarta), var(--font-anek), sans-serif;
+}
+
+body {
+  background: var(--color-peach);
+  color: var(--color-ink);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-orange);
+  outline-offset: 2px;
+}
