@@ -1,5 +1,5 @@
 import Link from "next/link";
-import HeroModel from "./hero-model";
+import Fingerprint from "./fingerprint";
 import { appUrl } from "./nav-links";
 import { primary, secondary } from "./button-styles";
 
@@ -44,8 +44,7 @@ export default function Hero() {
         </div>
 
         <div className="relative mx-auto aspect-square w-full max-w-md lg:max-w-none">
-          <div className="absolute inset-[8%] rounded-full bg-orange" />
-          <HeroModel name="kirana-shop" label="A small shop with a rupee sign on its roof" />
+          <Fingerprint />
         </div>
       </div>
     </section>
