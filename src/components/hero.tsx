@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Fingerprint from "./fingerprint";
+import DotCanvas from "./dot-canvas";
 import { appUrl } from "./nav-links";
 import { primary, secondary } from "./button-styles";
 
@@ -46,7 +46,7 @@ export default function Hero() {
         </div>
 
         <div className="relative mx-auto aspect-square w-full max-w-md lg:max-w-[min(100%,calc(100svh-13rem))]">
-          <Fingerprint />
+          <DotCanvas shape="fingerprint" label="A fingerprint being scanned" />
         </div>
       </div>
     </section>
