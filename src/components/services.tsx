@@ -7,7 +7,8 @@ import RotatingWords from "./rotating-words";
 import { services } from "./nav-links";
 import { pill } from "./button-styles";
 
-// The photos are free stock photos from pexels.com. The number is the photo's id there.
+// The photos are free stock photos from pexels.com, cut out and placed on the site's
+// orange, navy, peach and lavender. The number is the photo's id there.
 const details: Record<
   string,
   { label: string; heading: string; text: string; image: string; alt: string }
@@ -16,42 +17,42 @@ const details: Record<
     label: "AePS and Micro ATM",
     heading: "Turn your shop into a mini bank",
     text: "Offer cash withdrawal, cash deposit, balance enquiry, mini statements, Aadhaar Pay and loans, without a trip to the bank.",
-    image: "/services/counting-cash.webp", // 4427643
+    image: "/services/rupee-notes.webp", // 4427643
     alt: "A man counting rupee notes",
   },
   "Recharge and Bills": {
     label: "Mobile, DTH, OTT and BBPS",
     heading: "Pay every bill at your counter",
     text: "Pay electricity, postpaid and other bills for your customers, and recharge their phones.",
-    image: "/services/recharge.webp", // 4307713
+    image: "/services/phone-call.webp", // 4307713
     alt: "A smiling man in a turban talking on his phone",
   },
   Insurance: {
     label: "Health, motor, shop and device",
     heading: "Insure what matters to your customers",
     text: "Offer cover for their health, vehicles, shops and devices, all from one place.",
-    image: "/services/insurance.webp", // 28643692
-    alt: "Parents playing with their baby at home",
+    image: "/services/family.webp", // 28643692
+    alt: "Parents playing with their baby",
   },
   Travel: {
     label: "IRCTC, flight, bus and hotel",
     heading: "Book every trip from your shop",
     text: "Book trains, flights, buses and hotels for your customers.",
-    image: "/services/travel.webp", // 13071541
-    alt: "A train leaving an Indian railway station",
+    image: "/services/suitcase.webp", // 8276908
+    alt: "A traveller pulling a blue suitcase",
   },
   "E-Governance": {
     label: "PAN, ITR, GST and MSME",
     heading: "Help with government paperwork",
     text: "File returns and complete PAN, GST and MSME applications for people and businesses.",
-    image: "/services/e-governance.webp", // 4307970
-    alt: "A woman working on her laptop at home",
+    image: "/services/laptop.webp", // 7752846
+    alt: "A man sitting at a desk with his laptop",
   },
   "Neo Banking": {
     label: "Accounts, cards, UPI and loans",
     heading: "Open bank accounts digitally",
     text: "Help customers open accounts, send and receive money, and apply for cards.",
-    image: "/services/neo-banking.webp", // 33446270
+    image: "/services/phone-sari.webp", // 33446270
     alt: "A smiling woman in a colourful sari looking at her phone",
   },
 };
@@ -228,7 +229,7 @@ export default function Services() {
                 height={1300}
                 sizes="(min-width: 64rem) 37vw, 100vw"
                 draggable={false}
-                className="aspect-[1.25] w-full rounded-sm object-cover sm:aspect-[1.8] lg:order-2 lg:aspect-[1.1]"
+                className="aspect-[1.25] w-full rounded-sm object-cover object-[50%_25%] sm:aspect-[1.45] lg:order-2 lg:aspect-[1.1]"
               />
               <div className="flex flex-col items-start justify-center px-4 py-7 sm:px-7 lg:px-10 xl:px-14">
                 <p className="text-ink/75">{label}</p>
