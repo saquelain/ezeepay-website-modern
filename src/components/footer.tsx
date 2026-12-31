@@ -224,10 +224,10 @@ export default function Footer() {
           </ul>
         </div>
 
-        {/* The name in large letters, to close the page. */}
+        {/* The name in large letters, cut off a little below the middle by the end of the page. */}
         <p
           aria-hidden="true"
-          className="mt-10 pr-[0.11em] pb-[0.24em] text-center text-[min(24vw,20rem)] leading-none font-semibold tracking-[-0.055em] text-[#ff9f63] select-none lg:mt-14"
+          className="mt-10 -mb-[0.38em] pr-[0.11em] text-center text-[min(24vw,20rem)] leading-none font-semibold tracking-[-0.055em] text-[#ff9f63] select-none lg:mt-14"
         >
           EzeePay
         </p>
