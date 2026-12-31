@@ -2,8 +2,25 @@
 // backend means replacing the functions at the bottom of this file.
 export const isSample = true;
 
-/** The one-time registration charge, in rupees. */
-export const registrationFee = 5900;
+/** The one-time registration charge, in rupees: ₹5,000 plus 18% GST. */
+export const baseFee = 5000;
+export const gst = 900;
+export const registrationFee = baseFee + gst;
+
+// SAMPLE: no bank uses "@sample", so nobody can pay this by mistake.
+export const upiId = "ezeepay@sample";
+
+/** What the QR code holds. UPI apps read the payee and the amount from it. */
+export const upiLink = `upi://pay?${new URLSearchParams({
+  pa: upiId,
+  pn: "EzeePay",
+  am: String(registrationFee),
+  cu: "INR",
+  tn: "Distributor registration",
+})
+  .toString()
+  .replaceAll("+", "%20")
+  .replaceAll("%40", "@")}`;
 
 export const formatRupees = (rupees: number) => `₹${rupees.toLocaleString("en-IN")}`;
 

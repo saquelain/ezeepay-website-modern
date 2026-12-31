@@ -1,15 +1,20 @@
 "use client";
 
+import { QRCodeSVG } from "qrcode.react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
+  baseFee,
   distributorApi,
   formatRupees,
+  gst,
   isPincode,
   isSample,
   registrationFee,
   sampleOtp,
+  upiId,
+  upiLink,
   type Details,
   type Documents,
   type PincodeResult,
@@ -28,7 +33,6 @@ const steps: { id: Step; label: string }[] = [
 ];
 
 const declarations = [
-  "I understand that the registration charge is non-refundable.",
   "I agree to complete KYC whenever it is required.",
   "I agree to add only genuine merchants and business owners.",
   "I agree to follow EzeePay's distributor policies and guidelines.",
@@ -445,8 +449,16 @@ function ReserveForm({ pincode }: { pincode: string }) {
                     Pay {formatRupees(registrationFee)} by UPI
                   </h1>
                   <div className="grid items-center gap-6 rounded-md bg-cream p-5 sm:grid-cols-[13rem_1fr] sm:p-6">
-                    <div className="grid aspect-square w-full max-w-52 place-items-center rounded-sm border-[1.5px] border-dashed border-ink/35 bg-white p-6 text-center text-ink/80">
-                      Your UPI QR code will be here
+                    <div className="w-full max-w-52">
+                      <QRCodeSVG
+                        value={upiLink}
+                        title={`UPI QR code to pay ${formatRupees(registrationFee)} to EzeePay`}
+                        fgColor="#14153f"
+                        level="M"
+                        marginSize={3}
+                        className="h-auto w-full rounded-sm"
+                      />
+                      <p className="mt-2 text-center font-semibold">{upiId}</p>
                     </div>
                     <ol className="grid list-decimal gap-2.5 pl-5 text-lg">
                       <li>Scan the code with any UPI app.</li>
@@ -504,9 +516,19 @@ function ReserveForm({ pincode }: { pincode: string }) {
               </Link>
             )}
           </div>
-          <dl className="mt-6 flex items-baseline justify-between gap-4 border-t border-peach/30 pt-5">
-            <dt>One-time charge</dt>
-            <dd className="text-2xl font-semibold">{formatRupees(registrationFee)}</dd>
+          <dl className="mt-6 grid gap-1.5 border-t border-peach/30 pt-5">
+            <div className="flex justify-between gap-4">
+              <dt>Registration charge</dt>
+              <dd>{formatRupees(baseFee)}</dd>
+            </div>
+            <div className="flex justify-between gap-4">
+              <dt>GST (18%)</dt>
+              <dd>{formatRupees(gst)}</dd>
+            </div>
+            <div className="mt-1.5 flex items-baseline justify-between gap-4 font-semibold">
+              <dt>Total, one time</dt>
+              <dd className="text-2xl">{formatRupees(registrationFee)}</dd>
+            </div>
           </dl>
           <p className="mt-3 text-peach/90 max-lg:hidden">
             One full payment. Only one distributor is appointed for each PIN code.

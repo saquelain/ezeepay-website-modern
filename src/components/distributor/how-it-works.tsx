@@ -1,4 +1,4 @@
-import { formatRupees, registrationFee } from "@/lib/distributor";
+import { baseFee, formatRupees, gst, registrationFee } from "@/lib/distributor";
 import { pill } from "../button-styles";
 
 const steps = [
@@ -41,6 +41,9 @@ export default function HowItWorks() {
               <h3 className="text-lg">Registration charge</h3>
               <p className="mt-3 text-[clamp(3.5rem,8vw,6rem)] leading-none font-medium tracking-[-0.05em]">
                 {formatRupees(registrationFee)}
+              </p>
+              <p className="mt-3">
+                {formatRupees(baseFee)} + {formatRupees(gst)} GST (18%)
               </p>
             </div>
             <div>

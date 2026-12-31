@@ -127,7 +127,7 @@ export default function DistributorHero() {
               {error && <p className="font-medium text-[#b3261e]">{error}</p>}
               {!error && !result && (
                 <p className="text-ink/75">
-                  One-time registration of {formatRupees(registrationFee)}, paid in full by UPI.
+                  One-time registration of {formatRupees(registrationFee)}, including GST, paid in full by UPI.
                   {isSample && (
                     <span className="mt-2 block">
                       Sample page: try 110001 (available), 201313 (taken) or 700157 (on hold).
