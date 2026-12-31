@@ -13,7 +13,8 @@ const types = [
     name: "Distributor",
     heading: "Bring EzeePay to the shops you know",
     text: "Add the shops in your network and earn a commission. It suits telecom, pharma, retail and FMCG businesses.",
-    link: "Apply as a distributor",
+    link: "Check your PIN code",
+    href: "/become-distributor",
     image: "/partner-types/distributor.webp",
   },
   {
@@ -69,7 +70,7 @@ export default function PartnerTypes() {
                   {type.heading}
                 </h3>
                 <p className="mt-5 max-w-md text-lg leading-relaxed text-ink/80">{type.text}</p>
-                <ArrowLink href="/contact-us">{type.link}</ArrowLink>
+                <ArrowLink href={type.href ?? "/contact-us"}>{type.link}</ArrowLink>
               </div>
             </li>
           ))}

@@ -9,6 +9,7 @@ const columns = [
     title: "Company",
     links: [
       ...pages,
+      { label: "Become a Distributor", href: "/become-distributor" },
       { label: "Certificates", href: "/certificates" },
       { label: "Partner Login", href: loginUrl },
     ],
