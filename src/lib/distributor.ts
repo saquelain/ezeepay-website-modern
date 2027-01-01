@@ -1,26 +1,14 @@
-// SAMPLE DATA. The screens only talk to `distributorApi`, so connecting the real
-// backend means replacing the functions at the bottom of this file.
-export const isSample = true;
+import { sampleApi } from "./distributor-sample";
 
-/** The one-time registration charge, in rupees: ₹5,000 plus 18% GST. */
+/** The backend's address. Until it is set, the screens run on sample data. */
+const apiUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
+export const isSample = !apiUrl;
+
+// The price in the page text, in rupees: ₹5,000 plus 18% GST. The payment
+// screen doesn't use these. It asks the backend, which has the last word.
 export const baseFee = 5000;
 export const gst = 900;
 export const registrationFee = baseFee + gst;
-
-// SAMPLE: no bank uses "@sample", so nobody can pay this by mistake.
-export const upiId = "ezeepay@sample";
-
-/** What the QR code holds. UPI apps read the payee and the amount from it. */
-export const upiLink = `upi://pay?${new URLSearchParams({
-  pa: upiId,
-  pn: "EzeePay",
-  am: String(registrationFee),
-  cu: "INR",
-  tn: "Distributor registration",
-})
-  .toString()
-  .replaceAll("+", "%20")
-  .replaceAll("%40", "@")}`;
 
 export const formatRupees = (rupees: number) => `₹${rupees.toLocaleString("en-IN")}`;
 
@@ -34,6 +22,14 @@ export type PincodeResult = {
   place: string | null;
   status: PincodeStatus;
   nearby: string[];
+};
+
+export type Registration = {
+  /** In paise. */
+  fee: { base: number; gst: number; total: number };
+  upiId: string;
+  /** What the QR code holds. UPI apps read the payee and the amount from it. */
+  upiLink: string;
 };
 
 export type Details = {
@@ -50,47 +46,72 @@ export type Documents = {
   shopAddress: string;
 };
 
-const samplePlaces: Record<string, Omit<PincodeResult, "pincode">> = {
-  "110001": { place: "New Delhi, Delhi", status: "available", nearby: [] },
-  "201313": {
-    place: "Gautam Buddha Nagar, Uttar Pradesh",
-    status: "taken",
-    nearby: ["201301", "201304", "201305"],
-  },
-  "700157": { place: "North 24 Parganas, West Bengal", status: "reserved", nearby: [] },
-};
+export type Side = "front" | "back";
 
-export const sampleOtp = "123456";
-
-const wait = () => new Promise((resolve) => setTimeout(resolve, 600));
-
-type DistributorApi = {
+export type DistributorApi = {
+  registration(): Promise<Registration>;
   checkPincode(pincode: string): Promise<PincodeResult>;
   /** Emails a 6-digit code and returns the id of the booking. */
   sendOtp(pincode: string, details: Details): Promise<string>;
-  /** Throws when the code is wrong. */
-  verifyOtp(bookingId: string, otp: string): Promise<void>;
+  /** Returns the token the next steps need. Throws when the code is wrong. */
+  verifyOtp(bookingId: string, otp: string): Promise<string>;
+  uploadAadhaar(token: string, side: Side, photo: Blob): Promise<void>;
   /** Sends the UPI reference number and the documents, and puts the PIN code on hold. */
-  submitPayment(bookingId: string, reference: string, documents: Documents): Promise<void>;
+  submitPayment(token: string, reference: string, documents: Documents): Promise<void>;
 };
 
-export const distributorApi: DistributorApi = {
-  async checkPincode(pincode) {
-    await wait();
-    return {
-      pincode,
-      ...(samplePlaces[pincode] ?? { place: null, status: "available", nearby: [] }),
-    };
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    public status: number,
+    public reason?: string,
+  ) {
+    super(message);
+  }
+}
+
+async function request<T>(
+  path: string,
+  { json, token, ...init }: RequestInit & { json?: unknown; token?: string } = {},
+): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`${apiUrl}/api/v1/distributor${path}`, {
+      ...init,
+      headers: {
+        ...(json !== undefined && { "content-type": "application/json" }),
+        ...(token && { authorization: `Bearer ${token}` }),
+      },
+      ...(json !== undefined && { method: "POST", body: JSON.stringify(json) }),
+    });
+  } catch {
+    throw new ApiError("We could not connect. Please check your internet and try again.", 0);
+  }
+  const body = await response.json().catch(() => null);
+  if (!response.ok || !body) {
+    throw new ApiError(body?.message ?? "Something went wrong. Please try again.", response.status, body?.reason);
+  }
+  return body.data;
+}
+
+const liveApi: DistributorApi = {
+  registration: () => request("/registration"),
+  checkPincode: (pincode) => request(`/pincodes/${pincode}`),
+  async sendOtp(pincode, details) {
+    const json = { ...details, pincode, accepted: true };
+    return (await request<{ bookingId: string }>("/otp", { json })).bookingId;
   },
-  async sendOtp() {
-    await wait();
-    return "SAMPLE-0001";
+  async verifyOtp(bookingId, otp) {
+    return (await request<{ bookingToken: string }>("/otp/verify", { json: { bookingId, otp } })).bookingToken;
   },
-  async verifyOtp(_bookingId, otp) {
-    await wait();
-    if (otp !== sampleOtp) throw new Error("That code is not correct. Please check it and try again.");
+  async uploadAadhaar(token, side, photo) {
+    const body = new FormData();
+    body.append("photo", photo, `${side}.jpg`);
+    await request(`/aadhaar/${side}`, { method: "PUT", token, body });
   },
-  async submitPayment() {
-    await wait();
+  async submitPayment(token, reference, documents) {
+    await request("/payment", { token, json: { ...documents, reference } });
   },
 };
+
+export const distributorApi = isSample ? sampleApi : liveApi;

@@ -67,8 +67,10 @@ export default function DistributorHero() {
     try {
       const answer = await distributorApi.checkPincode(value);
       if (id === latest.current) setResult(answer);
-    } catch {
-      if (id === latest.current) setError("We could not check this PIN code. Please try again.");
+    } catch (problem) {
+      if (id === latest.current) {
+        setError(problem instanceof Error ? problem.message : "We could not check this PIN code. Please try again.");
+      }
     } finally {
       if (id === latest.current) setChecking(false);
     }

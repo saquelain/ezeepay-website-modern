@@ -5,25 +5,25 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
-  baseFee,
+  ApiError,
   distributorApi,
   formatRupees,
-  gst,
   isPincode,
   isSample,
-  registrationFee,
-  sampleOtp,
-  upiId,
-  upiLink,
   type Details,
   type Documents,
   type PincodeResult,
+  type Registration,
+  type Side,
 } from "@/lib/distributor";
+import { sampleOtp } from "@/lib/distributor-sample";
+import { preparePhoto } from "@/lib/photo";
+import { clearBooking, readBooking, saveBooking } from "@/lib/saved-booking";
 import { pill, primary } from "../button-styles";
 
-type Step = "details" | "verify" | "documents" | "payment" | "done";
-type Side = "front" | "back";
-type Picture = { name: string; url: string | null };
+type Step = "details" | "verify" | "documents" | "payment" | "done" | "lost";
+/** A photo still has its file until it is sent. A restored one has neither. */
+type Picture = { url?: string; file?: Blob };
 
 const steps: { id: Step; label: string }[] = [
   { id: "details", label: "Details" },
@@ -93,6 +93,8 @@ function ReserveForm({ pincode }: { pincode: string }) {
   const [details, setDetails] = useState<Details>({ name: "", mobile: "", email: "", referralCode: "" });
   const [agreed, setAgreed] = useState(false);
   const [bookingId, setBookingId] = useState("");
+  const [token, setToken] = useState("");
+  const [registration, setRegistration] = useState<Registration | null>(null);
   const [otp, setOtp] = useState("");
   const [resendIn, setResendIn] = useState(0);
   const [documents, setDocuments] = useState<Documents>({
@@ -105,20 +107,40 @@ function ReserveForm({ pincode }: { pincode: string }) {
   const [reference, setReference] = useState("");
   const title = useRef<HTMLHeadingElement>(null);
   const shownStep = useRef<Step>("details");
-  const [checkFailed, setCheckFailed] = useState(false);
+  const [checkFailed, setCheckFailed] = useState("");
   const valid = isPincode(pincode);
 
   useEffect(() => {
     if (!valid) return;
     let current = true;
-    distributorApi.checkPincode(pincode).then(
-      (answer) => current && setArea(answer),
-      () => current && setCheckFailed(true),
+    Promise.all([distributorApi.checkPincode(pincode), distributorApi.registration()]).then(
+      ([answer, charge]) => {
+        if (!current) return;
+        setArea(answer);
+        setRegistration(charge);
+        const saved = readBooking(pincode);
+        if (!saved) return;
+        setStep(saved.step);
+        setBookingId(saved.bookingId);
+        setToken(saved.token);
+        setDetails(saved.details);
+        setAgreed(true);
+        setDocuments(saved.documents);
+        setPictures(Object.fromEntries(saved.uploaded.map((side) => [side, {}])));
+        setReference(saved.reference);
+      },
+      (problem) => current && setCheckFailed(problem instanceof Error ? problem.message : "Please try again."),
     );
     return () => {
       current = false;
     };
   }, [pincode, valid]);
+
+  useEffect(() => {
+    if (step !== "verify" && step !== "documents" && step !== "payment") return;
+    const uploaded = (["front", "back"] as const).filter((side) => pictures[side] && !pictures[side].file);
+    saveBooking({ pincode, step, bookingId, token, details, documents, uploaded, reference });
+  }, [pincode, step, bookingId, token, details, documents, pictures, reference]);
 
   // Tell screen readers about the new step, and show it from the top.
   useEffect(() => {
@@ -147,6 +169,17 @@ function ReserveForm({ pincode }: { pincode: string }) {
     try {
       await task();
     } catch (problem) {
+      if (problem instanceof ApiError && problem.reason === "pin_lost") {
+        clearBooking();
+        go("lost");
+        return;
+      }
+      // The booking has timed out. A new code starts a new one, which needs the photos again.
+      if (problem instanceof ApiError && problem.status === 401) {
+        clearBooking();
+        setPictures({});
+        setStep("details");
+      }
       setError(problem instanceof Error ? problem.message : "Something went wrong. Please try again.");
     } finally {
       setBusy(false);
@@ -155,6 +188,8 @@ function ReserveForm({ pincode }: { pincode: string }) {
 
   const sendCode = async () => {
     setBookingId(await distributorApi.sendOtp(pincode, details));
+    // A new booking has no photos yet.
+    setPictures({});
     setOtp("");
     setResendIn(45);
   };
@@ -172,7 +207,7 @@ function ReserveForm({ pincode }: { pincode: string }) {
       }
     } else if (step === "verify") {
       run(async () => {
-        await distributorApi.verifyOtp(bookingId, otp);
+        setToken(await distributorApi.verifyOtp(bookingId, otp));
         go("documents");
       });
     } else if (step === "documents") {
@@ -181,14 +216,24 @@ function ReserveForm({ pincode }: { pincode: string }) {
       } else if (!pictures.front || !pictures.back) {
         setError("Please add photos of both sides of your Aadhaar card.");
       } else {
-        go("payment");
+        run(async () => {
+          for (const side of ["front", "back"] as const) {
+            const file = pictures[side]?.file;
+            if (!file) continue;
+            await distributorApi.uploadAadhaar(token, side, file);
+            // Sent, so a retry won't send it again.
+            setPictures((all) => ({ ...all, [side]: { url: all[side]?.url } }));
+          }
+          go("payment");
+        });
       }
     } else if (step === "payment") {
       if (!/^[A-Za-z0-9]{6,22}$/.test(reference)) {
         setError("Please enter the reference number from your UPI app.");
       } else {
         run(async () => {
-          await distributorApi.submitPayment(bookingId, reference, documents);
+          await distributorApi.submitPayment(token, reference, documents);
+          clearBooking();
           go("done");
         });
       }
@@ -197,12 +242,12 @@ function ReserveForm({ pincode }: { pincode: string }) {
 
   const addPicture = (side: Side, file: File | undefined) => {
     if (!file) return;
-    if (!file.type.startsWith("image/")) return setError("Please choose a photo.");
-    if (file.size > 5 * 1024 * 1024) return setError("Please choose a photo smaller than 5 MB.");
-    setError("");
-    const old = pictures[side]?.url;
-    if (old) URL.revokeObjectURL(old);
-    setPictures({ ...pictures, [side]: { name: file.name, url: URL.createObjectURL(file) } });
+    run(async () => {
+      const photo = await preparePhoto(file);
+      const old = pictures[side]?.url;
+      if (old) URL.revokeObjectURL(old);
+      setPictures((all) => ({ ...all, [side]: { file: photo, url: URL.createObjectURL(photo) } }));
+    });
   };
 
   const fillSample = () => {
@@ -214,15 +259,16 @@ function ReserveForm({ pincode }: { pincode: string }) {
     if (step === "verify") setOtp(sampleOtp);
     if (step === "documents") {
       setDocuments(sampleDocuments);
-      setPictures({
-        front: { name: "Sample front", url: null },
-        back: { name: "Sample back", url: null },
-      });
+      setPictures({ front: {}, back: {} });
     }
     if (step === "payment") setReference("SAMPLE123456");
   };
 
-  if (!valid || checkFailed || (area && area.status !== "available")) {
+  // At the payment step the person may have paid already, so they can always send
+  // the details. The backend decides who gets the PIN code.
+  const lostBeforePaying = area && area.status !== "available" && ["details", "verify", "documents"].includes(step);
+
+  if (!valid || checkFailed || lostBeforePaying) {
     return (
       <div className="mx-auto max-w-2xl rounded-md bg-white p-7 text-center sm:p-12">
         <h1 className={heading}>
@@ -233,7 +279,7 @@ function ReserveForm({ pincode }: { pincode: string }) {
               : `PIN code ${pincode} is not available`}
         </h1>
         <p className="mt-4 text-lg text-ink/80">
-          {checkFailed ? "Please go back and try again." : "Check your area, and reserve it if it is available."}
+          {checkFailed || "Check your area, and reserve it if it is available."}
         </p>
         <Link href="/become-distributor#check" className={`${primary} mt-7`}>
           Check a PIN code
@@ -243,6 +289,11 @@ function ReserveForm({ pincode }: { pincode: string }) {
   }
 
   const current = steps.findIndex(({ id }) => id === step);
+  const ended = step === "done" || step === "lost";
+  const fee = registration?.fee;
+  const rupees = (paise?: number) => (paise === undefined ? "" : formatRupees(paise / 100));
+  // The backend runs on this UPI ID until the real one is set.
+  const noRealUpi = !isSample && registration?.upiId.endsWith("@sample");
 
   return (
     <div className="mx-auto max-w-6xl">
@@ -252,7 +303,7 @@ function ReserveForm({ pincode }: { pincode: string }) {
             <strong className="font-semibold">Sample page.</strong> Nothing is saved or sent. Please
             don&apos;t enter real documents or pay.
           </p>
-          {step !== "done" && (
+          {!ended && (
             <button
               type="button"
               onClick={fillSample}
@@ -264,9 +315,15 @@ function ReserveForm({ pincode }: { pincode: string }) {
         </div>
       )}
 
+      {noRealUpi && (
+        <p className="mb-5 rounded-md bg-[#c9caee] px-5 py-3.5">
+          <strong className="font-semibold">Test page.</strong> Payments are not open yet. Please don&apos;t pay.
+        </p>
+      )}
+
       <div className="grid items-start gap-5 lg:grid-cols-[1.7fr_1fr]">
         <div className="rounded-md bg-white p-6 sm:p-10">
-          {step !== "done" && (
+          {!ended && (
             <ol className="mb-9 grid grid-cols-4 gap-2 text-sm sm:text-base">
               {steps.map(({ id, label }, index) => (
                 <li
@@ -281,7 +338,20 @@ function ReserveForm({ pincode }: { pincode: string }) {
           )}
 
           {step === "done" ? (
-            <Done title={title} pincode={pincode} bookingId={bookingId} />
+            <Done title={title} pincode={pincode} email={details.email} />
+          ) : step === "lost" ? (
+            <>
+              <h1 ref={title} tabIndex={-1} className={heading}>
+                We could not hold PIN code {pincode} for you
+              </h1>
+              <p className="mt-4 text-lg text-ink/80">
+                We have saved your payment details, and our team will call you on {details.mobile}. Please keep your
+                reference number <strong className="font-semibold wrap-anywhere text-ink">{reference}</strong>.
+              </p>
+              <Link href="/" className={`${primary} mt-8`}>
+                Back to home
+              </Link>
+            </>
           ) : (
             <form onSubmit={submit} className="grid gap-5">
               {step === "details" && (
@@ -443,28 +513,34 @@ function ReserveForm({ pincode }: { pincode: string }) {
                 </>
               )}
 
-              {step === "payment" && (
+              {step === "payment" && registration && (
                 <>
                   <h1 ref={title} tabIndex={-1} className={heading}>
-                    Pay {formatRupees(registrationFee)} by UPI
+                    Pay {rupees(fee?.total)} by UPI
                   </h1>
                   <div className="grid items-center gap-6 rounded-md bg-cream p-5 sm:grid-cols-[13rem_1fr] sm:p-6">
                     <div className="w-full max-w-52">
                       <QRCodeSVG
-                        value={upiLink}
-                        title={`UPI QR code to pay ${formatRupees(registrationFee)} to EzeePay`}
+                        value={registration.upiLink}
+                        title={`UPI QR code to pay ${rupees(fee?.total)} to EzeePay`}
                         fgColor="#14153f"
                         level="M"
                         marginSize={3}
                         className="h-auto w-full rounded-sm"
                       />
-                      <p className="mt-2 text-center font-semibold">{upiId}</p>
+                      <p className="mt-2 text-center font-semibold wrap-anywhere select-all">{registration.upiId}</p>
                     </div>
                     <ol className="grid list-decimal gap-2.5 pl-5 text-lg">
                       <li>Scan the code with any UPI app.</li>
-                      <li>Pay the full {formatRupees(registrationFee)} once.</li>
+                      <li>Pay the full {rupees(fee?.total)} once.</li>
                       <li>Copy the UTR or reference number from your app.</li>
                     </ol>
+                    {/* A phone can't scan its own screen, so it opens the UPI app instead. */}
+                    <div className="hidden sm:col-span-2 pointer-coarse:block">
+                      <a href={registration.upiLink} className={`${pill} bg-orange text-ink hover:bg-[#ff9f63]`}>
+                        Open a UPI app
+                      </a>
+                    </div>
                   </div>
                   <Field
                     label="UTR or reference number"
@@ -519,15 +595,15 @@ function ReserveForm({ pincode }: { pincode: string }) {
           <dl className="mt-6 grid gap-1.5 border-t border-peach/30 pt-5">
             <div className="flex justify-between gap-4">
               <dt>Registration charge</dt>
-              <dd>{formatRupees(baseFee)}</dd>
+              <dd>{rupees(fee?.base)}</dd>
             </div>
             <div className="flex justify-between gap-4">
               <dt>GST (18%)</dt>
-              <dd>{formatRupees(gst)}</dd>
+              <dd>{rupees(fee?.gst)}</dd>
             </div>
             <div className="mt-1.5 flex items-baseline justify-between gap-4 font-semibold">
               <dt>Total, one time</dt>
-              <dd className="text-2xl">{formatRupees(registrationFee)}</dd>
+              <dd className="text-2xl">{rupees(fee?.total)}</dd>
             </div>
           </dl>
           <p className="mt-3 text-peach/90 max-lg:hidden">
@@ -542,11 +618,11 @@ function ReserveForm({ pincode }: { pincode: string }) {
 function Done({
   title,
   pincode,
-  bookingId,
+  email,
 }: {
   title: React.Ref<HTMLHeadingElement>;
   pincode: string;
-  bookingId: string;
+  email: string;
 }) {
   const next = [
     { label: "Payment details received", text: "We have your reference number.", done: true },
@@ -559,8 +635,8 @@ function Done({
         Thank you, we are checking your payment
       </h1>
       <p className="mt-4 text-lg text-ink/80">
-        You don&apos;t need to do anything else. Your booking number is{" "}
-        <strong className="font-semibold whitespace-nowrap text-ink">{bookingId}</strong>.
+        You don&apos;t need to do anything else. We will write to{" "}
+        <strong className="font-semibold wrap-anywhere text-ink">{email}</strong> when it is checked.
       </p>
       <ol className="mt-9">
         {next.map((item) => (
