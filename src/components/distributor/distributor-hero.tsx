@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import {
@@ -12,18 +13,25 @@ import {
   type PincodeStatus,
 } from "@/lib/distributor";
 import { pill, primary } from "../button-styles";
-import { areas, yourArea, yourAreaCentre } from "./map-areas";
+import { areas, yourArea } from "./map-areas";
 import PincodeInput from "./pincode-input";
 
-const areaColours: Record<PincodeStatus | "unknown", { fill: string; text: string; label: string }> = {
-  unknown: { fill: "#ff9f63", text: "#14153f", label: "Only yours" },
-  available: { fill: "#ff9f63", text: "#14153f", label: "Available" },
-  taken: { fill: "#14153f", text: "#ffffff", label: "Taken" },
-  reserved: { fill: "#ffd0b0", text: "#14153f", label: "On hold" },
+const areaColours: Record<PincodeStatus | "unknown", { fill: string; label: string }> = {
+  unknown: { fill: "#ff9f63", label: "Only yours" },
+  available: { fill: "#ff9f63", label: "Available" },
+  taken: { fill: "#14153f", label: "Taken" },
+  reserved: { fill: "#ffd0b0", label: "On hold" },
 };
 
 // Mostly lavender, with a few lighter areas.
 const tints = ["#c9caee", "#c9caee", "#dcddf4", "#c9caee", "#ffe6d6", "#c9caee", "#dcddf4"];
+
+const facts = [
+  { value: "Since 2018", label: "A registered Indian company" },
+  { value: "5 lakh+", label: "EzeePay shops" },
+  { value: "5 crore+", label: "Customers served" },
+  { value: "10,000+", label: "PIN codes reached" },
+];
 
 const messages: Record<PincodeStatus, { title: string; text: string }> = {
   available: {
@@ -173,39 +181,50 @@ export default function DistributorHero() {
           </form>
         </div>
 
-        {/* A made-up map: every area has one distributor, and one of them can be yours. */}
-        <svg
-          viewBox="0 0 640 600"
-          aria-hidden="true"
-          className="w-full rounded-md bg-white max-lg:aspect-[1.2] max-lg:object-cover"
-          preserveAspectRatio="xMidYMid slice"
-        >
-          <g stroke="#fff" strokeWidth="5" strokeLinejoin="round">
-            {areas.map((path, index) => (
-              <path key={path} d={path} fill={tints[index % tints.length]} />
-            ))}
-            <path
-              d={yourArea}
-              fill={area.fill}
-              className="transition-[fill] duration-300 motion-reduce:transition-none"
-            />
-          </g>
-          <g textAnchor="middle" fill={area.text}>
-            <text
-              x={yourAreaCentre.x}
-              y={yourAreaCentre.y}
-              fontSize="29"
-              fontWeight="700"
-              letterSpacing="0.5"
-            >
-              {pincode || "110001"}
-            </text>
-            <text x={yourAreaCentre.x} y={yourAreaCentre.y + 25} fontSize="17" fontWeight="500">
-              {area.label}
-            </text>
-          </g>
-        </svg>
+        <div className="relative">
+          {/* A free stock photo from pexels.com, number 7413981. */}
+          <Image
+            src="/distributor/meeting-a-shop-owner.webp"
+            alt="A smiling man shaking hands with a shop owner"
+            width={1400}
+            height={1366}
+            preload
+            sizes="(min-width: 80rem) 36rem, (min-width: 64rem) 44vw, 100vw"
+            className="w-full rounded-md object-cover max-lg:aspect-[1.1]"
+          />
+          {/* A made-up map: every area has one distributor, and one of them can be yours. */}
+          <div
+            aria-hidden="true"
+            className="absolute right-3 bottom-3 flex items-center gap-4 rounded-md bg-white p-2.5 pr-5 sm:right-5 sm:bottom-5 sm:pr-7"
+          >
+            <svg viewBox="190 170 300 280" className="size-20 rounded-sm sm:size-26" preserveAspectRatio="xMidYMid slice">
+              <g stroke="#fff" strokeWidth="6" strokeLinejoin="round">
+                {areas.map((path, index) => (
+                  <path key={path} d={path} fill={tints[index % tints.length]} />
+                ))}
+                <path
+                  d={yourArea}
+                  fill={area.fill}
+                  className="transition-[fill] duration-300 motion-reduce:transition-none"
+                />
+              </g>
+            </svg>
+            <p>
+              <span className="block text-2xl font-semibold tracking-tight sm:text-3xl">{pincode || "110001"}</span>
+              <span className="text-ink/75">{area.label}</span>
+            </p>
+          </div>
+        </div>
       </div>
+
+      <dl className="mx-auto mt-14 grid max-w-7xl grid-cols-2 gap-x-6 gap-y-8 border-t border-ink/15 pt-10 lg:mt-16 lg:grid-cols-4">
+        {facts.map((fact) => (
+          <div key={fact.label} className="flex flex-col-reverse justify-end">
+            <dt className="mt-1 text-ink/80">{fact.label}</dt>
+            <dd className="text-[clamp(1.75rem,3vw,2.75rem)] leading-tight font-medium tracking-[-0.03em]">{fact.value}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }

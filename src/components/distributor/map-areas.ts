@@ -39,4 +39,3 @@ export const areas = [
   "M644 599L644 604L548 604L547 602L586 571z",
 ];
 export const yourArea = "M282 417L289 270L430 234L451 257L468 309L406 426L350 444L296 428z";
-export const yourAreaCentre = { x: 371, y: 348 };

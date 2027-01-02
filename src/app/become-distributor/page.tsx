@@ -3,8 +3,11 @@ import Benefits from "@/components/distributor/benefits";
 import DistributorHero from "@/components/distributor/distributor-hero";
 import Grow from "@/components/distributor/grow";
 import HowItWorks from "@/components/distributor/how-it-works";
+import Proof from "@/components/distributor/proof";
+import Questions from "@/components/distributor/questions";
 import Footer from "@/components/footer";
 import Navbar from "@/components/navbar";
+import Stories from "@/components/stories";
 
 export const metadata: Metadata = {
   title: "Become a Distributor | EzeePay",
@@ -21,6 +24,9 @@ export default function BecomeDistributor() {
         <Benefits />
         <Grow />
         <HowItWorks />
+        <Stories />
+        <Proof />
+        <Questions />
       </main>
       <Footer />
     </>
