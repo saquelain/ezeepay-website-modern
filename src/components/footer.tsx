@@ -11,7 +11,6 @@ const columns = [
     links: [
       ...pages,
       distributorPage,
-      { label: "Certificates", href: "/certificates" },
       { label: "Partner Login", href: loginUrl },
     ],
   },
@@ -122,7 +121,8 @@ export default function Footer({ showOffices = true }: { showOffices?: boolean }
               <ul className="mt-2">
                 {column.links.map(({ label, href }) => (
                   <li key={label}>
-                    {href.startsWith("/") ? (
+                    {/* A plain link tells the home page which service to open. */}
+                    {href.startsWith("/") && !href.includes("#") ? (
                       <Link href={href} className={link}>
                         {label}
                       </Link>

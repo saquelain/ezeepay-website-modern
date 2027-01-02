@@ -118,9 +118,9 @@ export default function Navbar() {
           </nav>
 
           <div className="hidden items-center gap-2 xl:flex">
-            <Link href={loginUrl} onClick={close} className={secondary}>
+            <a href={loginUrl} onClick={close} className={secondary}>
               Partner Login
-            </Link>
+            </a>
             <a href={appUrl} className={primary}>
               Download App
             </a>
@@ -156,23 +156,23 @@ export default function Navbar() {
           <div className="grid grid-cols-6 gap-x-5">
             {services.map((group) => (
               <div key={group.title}>
-                <Link
+                <a
                   href={group.href}
                   onClick={close}
                   className="mb-1.5 block text-lg font-semibold tracking-tight hover:text-navy hover:underline"
                 >
                   {group.title}
-                </Link>
+                </a>
                 <ul>
                   {group.items.map((item) => (
                     <li key={item.label}>
-                      <Link
+                      <a
                         href={item.href}
                         onClick={close}
                         className="block py-1.5 text-[15px] text-ink/80 hover:text-ink hover:underline"
                       >
                         {item.label}
-                      </Link>
+                      </a>
                     </li>
                   ))}
                 </ul>
@@ -209,13 +209,13 @@ export default function Navbar() {
               <ul className="pb-3">
                 {group.items.map((item) => (
                   <li key={item.label}>
-                    <Link
+                    <a
                       href={item.href}
                       onClick={close}
                       className="flex min-h-11 items-center px-2 text-ink/80"
                     >
                       {item.label}
-                    </Link>
+                    </a>
                   </li>
                 ))}
               </ul>
@@ -237,9 +237,9 @@ export default function Navbar() {
           </ul>
 
           <div className="grid gap-2 min-[360px]:grid-cols-2">
-            <Link href={loginUrl} onClick={close} className={secondary}>
+            <a href={loginUrl} onClick={close} className={secondary}>
               Partner Login
-            </Link>
+            </a>
             <a href={appUrl} className={primary}>
               Download App
             </a>

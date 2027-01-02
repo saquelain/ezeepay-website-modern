@@ -61,6 +61,8 @@ export default function Services() {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
   const [inView, setInView] = useState(false);
+  // True when a link asked for one service, so the cards stay on it.
+  const [asked, setAsked] = useState(false);
   // Where the dark pill behind the active tab sits. Null until it has been measured.
   const [marker, setMarker] = useState<{ x: number; width: number } | null>(null);
   const section = useRef<HTMLElement>(null);
@@ -100,14 +102,38 @@ export default function Services() {
     return () => observer.disconnect();
   }, []);
 
+  // Links such as /#travel open that service.
+  useEffect(() => {
+    const open = () => {
+      const index = services.findIndex(({ href }) => href === `/${window.location.hash}`);
+      if (index < 0) return;
+      setActive(index);
+      setAsked(true);
+      section.current?.scrollIntoView();
+    };
+    const frame = requestAnimationFrame(open);
+    // The browser sends no hashchange when the same link is used again.
+    const onClick = (event: MouseEvent) => {
+      const link = (event.target as Element).closest("a");
+      if (link?.hash && link.href === window.location.href) open();
+    };
+    window.addEventListener("hashchange", open);
+    document.addEventListener("click", onClick);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", open);
+      document.removeEventListener("click", onClick);
+    };
+  }, []);
+
   // Move on every 3 seconds. Any change of card starts the 3 seconds again.
   useEffect(() => {
-    if (paused || !inView || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (paused || asked || !inView || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = setInterval(() => {
       if (!document.hidden) setActive((active + 1) % count);
     }, 3000);
     return () => clearInterval(timer);
-  }, [active, paused, inView, count]);
+  }, [active, paused, asked, inView, count]);
 
   const onKeyDown = (event: React.KeyboardEvent) => {
     const next = { ArrowRight: active + 1, ArrowLeft: active - 1, Home: 0, End: count - 1 }[
@@ -237,7 +263,7 @@ export default function Services() {
                   {heading}
                 </h3>
                 <p className="mt-5 max-w-md text-lg leading-relaxed text-ink/80">{text}</p>
-                <ArrowLink href={service.href}>Learn more</ArrowLink>
+                <ArrowLink href="/contact-us">Ask us about it</ArrowLink>
               </div>
             </div>
           );
