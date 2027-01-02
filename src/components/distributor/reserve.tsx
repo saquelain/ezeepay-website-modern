@@ -528,7 +528,10 @@ function ReserveForm({ pincode }: { pincode: string }) {
                         marginSize={3}
                         className="h-auto w-full rounded-sm"
                       />
-                      <p className="mt-2 text-center font-semibold wrap-anywhere select-all">{registration.upiId}</p>
+                      <p className="mt-2 text-center font-semibold wrap-anywhere select-all">
+                        {registration.upiId.split("@")[0]}
+                        <wbr />@{registration.upiId.split("@")[1]}
+                      </p>
                     </div>
                     <ol className="grid list-decimal gap-2.5 pl-5 text-lg">
                       <li>Scan the code with any UPI app.</li>
