@@ -44,14 +44,14 @@ export default function Benefits() {
           <li className={`${tile} bg-[#ff9f63] sm:col-span-2 lg:col-span-1 lg:row-span-2`}>
             <p>
               <span className="text-xl">Up to</span>
-              <span className="mt-1 block text-[clamp(4rem,8vw,7rem)] leading-none font-medium tracking-[-0.05em]">
-                ₹1.50
+              <span className="mt-1 block text-[clamp(4rem,8vw,7rem)] leading-none font-medium tracking-normal">
+                ₹1
               </span>
             </p>
             <div>
               <h3 className="text-2xl font-semibold tracking-tight">Higher commission</h3>
               <p className="mt-2 max-w-sm leading-relaxed">
-                Earn a commission of up to ₹1.50 on every transaction.
+                Earn a commission of up to ₹1 per transaction.
               </p>
             </div>
           </li>
