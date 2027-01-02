@@ -1,19 +1,20 @@
 import Image from "next/image";
+import ArrowLink from "../arrow-link";
+import { company, gst, startupIndia } from "../certificates";
 import { offices } from "../offices";
 
-// Copied from the company's own certificates on the previous EzeePay website.
 const records = [
   { label: "Company", value: "MJ Digital Services Private Limited" },
   { label: "Registered on", value: "5 July 2018" },
   {
     label: "Company number (CIN)",
-    value: "U74999DL2018PTC336180",
-    link: { href: "https://www.mca.gov.in/", text: "Look it up on mca.gov.in" },
+    value: company.number,
+    link: company.check,
   },
   {
     label: "GST number",
-    value: "07AALCM9474E1Z1",
-    link: { href: "https://services.gst.gov.in/services/searchtp", text: "Look it up on gst.gov.in" },
+    value: gst.number,
+    link: gst.check,
   },
   { label: offices[0].title, value: offices[0].address },
 ];
@@ -36,17 +37,18 @@ export default function Proof() {
           <figure>
             <div className="rounded-md bg-[#c9caee] p-5 sm:p-9">
               <Image
-                src="/distributor/startup-india-certificate.webp"
-                alt="Startup India certificate of recognition for MJ Digital Services Private Limited, number DIPP103204, valid up to 4 July 2028"
-                width={1400}
-                height={990}
+                src={startupIndia.image.src}
+                alt={startupIndia.image.alt}
+                width={startupIndia.image.width}
+                height={startupIndia.image.height}
                 sizes="(min-width: 80rem) 36rem, (min-width: 64rem) 45vw, 100vw"
                 className="w-full rounded-sm"
               />
             </div>
             <figcaption className="mt-4 text-ink/80">
-              Recognised by Startup India, Government of India. Certificate DIPP103204.
+              Recognised by Startup India, Government of India. Certificate {startupIndia.number}.
             </figcaption>
+            <ArrowLink href="/certificates">See all our certificates</ArrowLink>
           </figure>
           <dl className="border-t border-ink/15">
             {records.map(({ label, value, link }) => (
@@ -59,7 +61,7 @@ export default function Proof() {
                       href={link.href}
                       className="flex min-h-11 w-fit items-center text-base font-medium text-navy underline underline-offset-4"
                     >
-                      {link.text}
+                      Look it up on {link.site}
                     </a>
                   )}
                 </dd>

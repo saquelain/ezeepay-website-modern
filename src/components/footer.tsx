@@ -11,6 +11,7 @@ const columns = [
     links: [
       ...pages,
       distributorPage,
+      { label: "Certificates", href: "/certificates" },
       { label: "Partner Login", href: loginUrl },
     ],
   },
