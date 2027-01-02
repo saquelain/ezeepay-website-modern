@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { primary } from "./button-styles";
+import { offices } from "./offices";
 import { appUrl, loginUrl, pages, services } from "./nav-links";
 
 const columns = [
@@ -70,25 +71,6 @@ const emails = [
   { label: "Grievances", email: "nodal@ezeepay.app" },
 ];
 
-const offices = [
-  {
-    title: "Noida, corporate office",
-    phone: "+91 11 44469751",
-    address: "7th Floor, Bhutani Technopark, Tower D, Sector 127, Noida, Uttar Pradesh 201313",
-  },
-  {
-    title: "Delhi, registered office",
-    phone: "+91 81306 99931",
-    address: "D-19, A.F.E - 1, Okhla Vihar, NFC New Delhi, Delhi 110025",
-  },
-  {
-    title: "Kolkata, regional office",
-    phone: "+91 81306 99931",
-    address:
-      "PS Abacus Tower, 3rd Floor, Office No. 342, Action Area IIE, New Town, Kolkata, West Bengal 700157",
-  },
-];
-
 const legal = [
   { label: "Privacy Policy", href: "/privacy-policy" },
   { label: "Terms & Conditions", href: "/terms-and-conditions" },
@@ -97,7 +79,8 @@ const legal = [
 
 const link = "inline-block py-1.5 text-ink/80 underline-offset-4 hover:text-ink hover:underline";
 
-export default function Footer() {
+/** The contact page shows the offices itself, so it leaves them out here. */
+export default function Footer({ showOffices = true }: { showOffices?: boolean }) {
   return (
     <footer className="overflow-hidden bg-peach px-5 pt-16 sm:px-8 lg:pt-24">
       <div className="mx-auto max-w-7xl">
@@ -179,19 +162,21 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-14 grid gap-x-10 gap-y-8 border-t border-ink/20 pt-10 md:grid-cols-3">
-          {offices.map((office) => (
-            <div key={office.title}>
-              <h2 className="font-semibold">{office.title}</h2>
-              <address className="mt-2 max-w-xs leading-relaxed text-ink/80 not-italic">
-                {office.address}
-              </address>
-              <a href={`tel:${office.phone.replaceAll(" ", "")}`} className={`${link} mt-1`}>
-                {office.phone}
-              </a>
-            </div>
-          ))}
-        </div>
+        {showOffices && (
+          <div className="mt-14 grid gap-x-10 gap-y-8 border-t border-ink/20 pt-10 md:grid-cols-3">
+            {offices.map((office) => (
+              <div key={office.title}>
+                <h2 className="font-semibold">{office.title}</h2>
+                <address className="mt-2 max-w-xs leading-relaxed text-ink/80 not-italic">
+                  {office.address}
+                </address>
+                <a href={`tel:${office.phone.replaceAll(" ", "")}`} className={`${link} mt-1`}>
+                  {office.phone}
+                </a>
+              </div>
+            ))}
+          </div>
+        )}
 
         <p className="mt-10 border-t border-ink/20 pt-8 leading-relaxed text-ink/80">
           Our lending partner is{" "}

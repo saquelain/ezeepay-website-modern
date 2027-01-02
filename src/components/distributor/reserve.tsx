@@ -20,6 +20,7 @@ import { sampleOtp } from "@/lib/distributor-sample";
 import { preparePhoto } from "@/lib/photo";
 import { clearBooking, readBooking, saveBooking } from "@/lib/saved-booking";
 import { pill, primary } from "../button-styles";
+import { Field, TextArea } from "../form-fields";
 
 type Step = "details" | "verify" | "documents" | "payment" | "done" | "lost";
 /** A photo still has its file until it is sent. A restored one has neither. */
@@ -52,32 +53,7 @@ const sampleDocuments: Documents = {
   shopAddress: "14 Sample Market, New Delhi",
 };
 
-const field =
-  "mt-2 w-full rounded-md border-[1.5px] border-ink/25 bg-white px-4 py-3 placeholder:text-ink/55 focus:border-ink";
 const heading = "text-[clamp(1.75rem,3.4vw,2.5rem)] leading-[1.12] font-medium tracking-[-0.03em] outline-none";
-
-function Field({
-  label,
-  optional,
-  ...props
-}: React.ComponentProps<"input"> & { label: string; optional?: boolean }) {
-  return (
-    <label className="block font-semibold">
-      {label}
-      {optional && <span className="font-normal text-ink/75"> (optional)</span>}
-      <input required={!optional} {...props} className={`${field} font-normal ${props.className ?? ""}`} />
-    </label>
-  );
-}
-
-function TextArea({ label, ...props }: React.ComponentProps<"textarea"> & { label: string }) {
-  return (
-    <label className="block font-semibold">
-      {label}
-      <textarea required rows={2} {...props} className={`${field} resize-none font-normal`} />
-    </label>
-  );
-}
 
 export default function Reserve() {
   const pincode = useSearchParams().get("pincode") ?? "";
@@ -408,6 +384,13 @@ function ReserveForm({ pincode }: { pincode: string }) {
                       I have read and agree to all of these
                     </label>
                   </div>
+                  <p className="text-ink/80">
+                    Our{" "}
+                    <Link href="/privacy-policy" target="_blank" className="underline underline-offset-4">
+                      Privacy Policy
+                    </Link>{" "}
+                    explains how we use your details and documents.
+                  </p>
                 </>
               )}
 

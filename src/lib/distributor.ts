@@ -1,8 +1,7 @@
+import { apiRequest, isSample, type RequestOptions } from "./api";
 import { sampleApi } from "./distributor-sample";
 
-/** The backend's address. Until it is set, the screens run on sample data. */
-const apiUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
-export const isSample = !apiUrl;
+export { ApiError, isSample } from "./api";
 
 // The price in the page text, in rupees: ₹5,000 plus 18% GST. The payment
 // screen doesn't use these. It asks the backend, which has the last word.
@@ -60,39 +59,7 @@ export type DistributorApi = {
   submitPayment(token: string, reference: string, documents: Documents): Promise<void>;
 };
 
-export class ApiError extends Error {
-  constructor(
-    message: string,
-    public status: number,
-    public reason?: string,
-  ) {
-    super(message);
-  }
-}
-
-async function request<T>(
-  path: string,
-  { json, token, ...init }: RequestInit & { json?: unknown; token?: string } = {},
-): Promise<T> {
-  let response: Response;
-  try {
-    response = await fetch(`${apiUrl}/api/v1/distributor${path}`, {
-      ...init,
-      headers: {
-        ...(json !== undefined && { "content-type": "application/json" }),
-        ...(token && { authorization: `Bearer ${token}` }),
-      },
-      ...(json !== undefined && { method: "POST", body: JSON.stringify(json) }),
-    });
-  } catch {
-    throw new ApiError("We could not connect. Please check your internet and try again.", 0);
-  }
-  const body = await response.json().catch(() => null);
-  if (!response.ok || !body) {
-    throw new ApiError(body?.message ?? "Something went wrong. Please try again.", response.status, body?.reason);
-  }
-  return body.data;
-}
+const request = <T>(path: string, options?: RequestOptions) => apiRequest<T>(`/distributor${path}`, options);
 
 const liveApi: DistributorApi = {
   registration: () => request("/registration"),
