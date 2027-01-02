@@ -1,6 +1,6 @@
 import Link from "next/link";
 import Fingerprint from "./fingerprint";
-import { appUrl } from "./nav-links";
+import { appUrl, distributorPage } from "./nav-links";
 import { primary, secondary } from "./button-styles";
 
 const facts = [
@@ -29,8 +29,8 @@ export default function Hero() {
             <a href={appUrl} className={`${primary} min-h-13 px-7`}>
               Download App
             </a>
-            <Link href="/contact-us" className={`${secondary} min-h-13 px-7`}>
-              Talk to us
+            <Link href={distributorPage.href} className={`${secondary} min-h-13 px-7`}>
+              {distributorPage.label}
             </Link>
           </div>
           <dl className="mt-12 flex gap-6 whitespace-nowrap sm:gap-10">

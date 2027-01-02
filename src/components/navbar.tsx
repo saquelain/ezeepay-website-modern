@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { primary, secondary } from "./button-styles";
-import { appUrl, loginUrl, pages, services } from "./nav-links";
+import { appUrl, distributorPage, loginUrl, pages, services } from "./nav-links";
 
 type Menu = "services" | "mobile" | null;
 
@@ -107,9 +107,9 @@ export default function Navbar() {
                   <Chevron className={open === "services" ? "rotate-180" : ""} />
                 </button>
               </li>
-              {pages.map((page) => (
+              {[distributorPage, ...pages].map((page) => (
                 <li key={page.label}>
-                  <Link href={page.href} onClick={close} className={navItem}>
+                  <Link href={page.href} onClick={close} className={`${navItem} whitespace-nowrap`}>
                     {page.label}
                   </Link>
                 </li>
@@ -187,6 +187,14 @@ export default function Navbar() {
           hidden={open !== "mobile"}
           className="absolute right-0 top-full mt-2 max-h-[calc(100dvh-6.5rem)] w-full max-w-md overflow-y-auto overscroll-contain rounded-4xl bg-white p-5 shadow-[0_24px_60px_rgb(20_21_63/0.16)] xl:hidden"
         >
+          <Link
+            href={distributorPage.href}
+            onClick={close}
+            className="mb-4 flex min-h-14 items-center justify-between rounded-md bg-peach px-4 text-lg font-semibold"
+          >
+            {distributorPage.label}
+            <Chevron className="-rotate-90" />
+          </Link>
           <p className="px-2 pb-1 text-sm text-ink/70">Services</p>
           {services.map((group) => (
             <details

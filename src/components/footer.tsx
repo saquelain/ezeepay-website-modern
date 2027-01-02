@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { primary } from "./button-styles";
 import { offices } from "./offices";
-import { appUrl, loginUrl, pages, services } from "./nav-links";
+import { appUrl, distributorPage, loginUrl, pages, services } from "./nav-links";
 
 const columns = [
   { title: "Services", links: services.map(({ title, href }) => ({ label: title, href })) },
@@ -10,7 +10,7 @@ const columns = [
     title: "Company",
     links: [
       ...pages,
-      { label: "Become a Distributor", href: "/become-distributor" },
+      distributorPage,
       { label: "Certificates", href: "/certificates" },
       { label: "Partner Login", href: loginUrl },
     ],

@@ -59,6 +59,8 @@ export const services = [
   },
 ];
 
+export const distributorPage = { label: "Become a Distributor", href: "/become-distributor" };
+
 export const pages = [
   { label: "Products", href: "/products" },
   { label: "About", href: "/about-us" },
