@@ -63,6 +63,7 @@ export const services = [
 export const distributorPage = { label: "Become a Distributor", href: "/become-distributor" };
 
 export const pages = [
+  { label: "Products", href: "/products" },
   { label: "About", href: "/about-us" },
   { label: "Blog", href: "https://blog.ezeepay.app/" },
   { label: "Contact", href: "/contact-us" },
