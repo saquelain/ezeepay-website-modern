@@ -10,8 +10,6 @@ export const metadata: Metadata = {
   title: "Become a Distributor | EzeePay",
   description:
     "One PIN code, one distributor. Reserve your PIN code, build your own network of EzeePay retailers and earn a commission of up to ₹1.50 per transaction.",
-  // Payments are still on a test UPI ID. Remove this when the real one is set.
-  robots: { index: false },
 };
 
 export default function BecomeDistributor() {
